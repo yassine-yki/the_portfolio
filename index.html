@@ -129,9 +129,9 @@ body.clean :is(#ui,#veil){opacity:0;visibility:hidden}
 #explore a{display:flex;align-items:center;gap:9px;padding:11px 16px;color:var(--paper);font-size:14px;border-radius:23px;white-space:nowrap}
 #explore a:hover{background:#fff2;color:var(--gold);text-decoration:none}
 #explore a svg{color:var(--gold)}
-#secret{position:absolute;display:grid;place-items:center;width:52px;height:52px;translate:-50% -50%;border-radius:50%;color:#ffda62;filter:drop-shadow(0 0 7px #fd912d);z-index:2}
+#secret{position:absolute;top:0;left:0;transition:color .2s;display:grid;place-items:center;width:52px;height:52px;translate:-50% -50%;border-radius:50%;color:#ffda62;z-index:2}
 #secret svg{height:28px;width:28px;fill:currentColor;stroke-width:.7;animation:float 4s ease-in-out alternate infinite}
-#secret:hover{color:#fff6b4;transform:scale(1.19)}
+#secret:hover{color:#fff6b4}
 @keyframes float{0%{transform:translateY(-4px) rotate(-20deg)}100%{transform:translateY(4px) rotate(20deg)}}
 .no-gl body{background:radial-gradient(ellipse at 83% 47%,#c87347,#523441 37%,#162839 79%)}
 .no-gl :is(#view,#base,#settingsBtn,#secret){display:none}
@@ -169,9 +169,7 @@ body.clean :is(#ui,#veil){opacity:0;visibility:hidden}
 .entry:hover,.link:hover{color:var(--gold);text-decoration:none}
 .entry a{display:flex;justify-content:space-between;align-items:center;width:100%;gap:9px;color:inherit}
 .entry a:hover{color:var(--gold)}
-.featured{position:relative;border-radius:15px;border:1px solid #e9b87058;padding:19px;margin-bottom:18px;overflow:hidden;background:linear-gradient(145deg,#ed9c4b26,#5426202e)}
-.featured:before,.featured:after{content:'';position:absolute;pointer-events:none;top:-34%;right:-18%;width:45%;aspect-ratio:1;border-radius:100%;border:1px solid #f7b16025}
-.featured:after{width:36%;right:-13%;top:-25%;box-shadow:0 0 22px #ffc15511}
+.featured{position:relative;border-radius:15px;border:1px solid #e9b87058;padding:19px;margin-bottom:18px;overflow:hidden;background:radial-gradient(circle at 95% 21%,transparent 14%,#f7b16024 14.2%,transparent 14.4% 18%,#f7b16024 18.2%,transparent 18.4%),linear-gradient(145deg,#ed9c4b26,#5426202e)}
 .featured:hover{border-color:var(--gold)}
 .back{font-size:13px;margin-bottom:20px}
 .source{margin:15px 0 20px;gap:16px}
@@ -203,6 +201,84 @@ body.clean :is(#ui,#veil){opacity:0;visibility:hidden}
  .scroll{padding-top:0}
 }
 @media(max-width:380px){.pager a.map-link{display:none}.scroll .pill{font-size:12px;gap:9px}}
+/* A local, replayable decision in the featured case study. */
+#turnStudy{--sky:#8ad4d5;margin:25px 0 30px;padding:19px;border:1px solid #ffd49d56;border-radius:16px;background:linear-gradient(135deg,#1019237d,#172734aa)}
+#turnStudy .topline{flex-wrap:wrap;gap:5px}
+#turnStudy h3{margin:14px 0 7px;font-size:24px}
+#turnStudy p{font-size:14px;line-height:1.55}
+#situation{color:#ffebd2c2;font-size:12px}
+.decide{display:flex;background:#030d162e;border-radius:22px;border:1px solid var(--line);padding:3px}
+.decide button{border-radius:20px;flex:1;padding:7px;font-size:14px}
+.decide button[aria-pressed=true]{color:var(--ink);background:var(--paper)}
+.decide button:hover:not([aria-pressed=true]){color:var(--gold)}
+.reinforce{display:flex;align-items:center;gap:9px;font-size:13px;padding:12px 1px 8px;cursor:pointer}
+.reinforce input{accent-color:var(--gold);width:16px;height:16px;margin:0}
+.orbit-map{width:100%;height:auto;margin:11px 0 7px;overflow:visible}
+.edges{stroke:#eadbc054;stroke-width:1.5}
+.planet{fill:#33434a;stroke:#869197;stroke-width:1.5;transition:fill .25s,stroke .25s}
+.orbit-map [data-side="1"] .planet{fill:var(--gold);stroke:var(--gold)}
+.orbit-map [data-side="-1"] .planet{fill:var(--sky);stroke:var(--sky)}
+.orbit{stroke:#ffead566}
+.orbit-map text{stroke:none;fill:var(--ink);font:bold 15px var(--sans);text-anchor:middle}
+.orbit-map [data-side="0"] text{fill:var(--paper)}
+.tally{display:grid;align-items:center;text-align:center;gap:9px;grid-template-columns:1fr auto 1fr;font-size:13px}
+.tally span:first-child{color:var(--gold);text-align:right}
+.tally span:last-child{color:var(--sky);text-align:left}
+.tally strong{font:28px var(--serif);min-width:74px;white-space:nowrap}
+.finding p{margin-bottom:9px}
+#turnStudy a{display:inline-flex;gap:6px;align-items:center;font-size:13px;padding:4px 0}
+#turnStudy a svg{width:14px;height:14px}
+@media(max-width:400px),(max-width:730px) and (orientation:landscape){
+ #turnStudy{padding:15px 12px}
+ #turnStudy h3{font-size:21px}
+ #turnStudy p{font-size:13px}
+ .tally,.reinforce{font-size:12px;gap:5px}
+ .tally strong{font-size:25px;min-width:56px}
+}
+.story-top{position:relative}
+.read-meter{position:absolute;left:var(--pad);right:var(--pad);bottom:3px;height:1px;background:#ffe8c61e}
+.read-meter:after{content:"";display:block;height:100%;background:#ffcd8eab;transform-origin:left;transform:scaleX(var(--read,0))}
+.scroll.more{mask-image:linear-gradient(#000 calc(100% - 26px),transparent);-webkit-mask-image:linear-gradient(#000 calc(100% - 26px),transparent)}
+.scroll{scroll-padding-block:18px 30px}
+.scroll p{overflow-wrap:anywhere}
+.scroll .meta{color:var(--gold);font-size:11.5px}
+.entry .study-hint{display:flex;align-items:center;gap:8px;color:var(--gold);font-size:13px;margin-top:15px}
+.entry .study-hint svg{width:13px;height:13px}
+.entry svg{transition:transform .28s}
+.entry:hover h3 svg{transform:translateX(3px)}
+.mail-row{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:23px 0 0}
+.mail-row .pill{margin:0}
+.mail-row button{color:var(--gold);border:1px solid var(--line);height:42px;width:42px;border-radius:50%}
+.copy-feedback{font-size:13px;color:var(--gold);display:block;padding-top:5px}
+.copy-field{display:block;width:100%;background:#0716264f;padding:8px 10px;border:1px solid var(--line);border-radius:8px}
+#story{transition:top .42s cubic-bezier(.2,.7,.3,1)}
+@media(orientation:landscape){
+ [data-route=contact] .scroll,[data-route=notes] .scroll{align-content:safe center}
+}
+@media(orientation:portrait){
+ #story.expanded{top:calc(max(var(--bar),env(safe-area-inset-top)) + 55px)}
+ .story-top{touch-action:none}
+ .story-top:before{content:'';position:absolute;top:5px;left:50%;width:32px;height:3px;background:#fff4;border-radius:3px;translate:-50% 0}
+ .no-gl body:not([data-route=playground]) #stretch,.no-gl body:not([data-route=playground]) .story-top:before{display:none}
+ .scroll h2{padding-top:6px}
+ .story-top>.row{gap:3px}
+ .story-top{gap:2px}
+ .scroll p{font-size:15px}
+ .entry .meta{font-size:10.5px}
+ .scroll .entry p{font-size:14px}
+ .pager a{min-height:36px}
+ .pager{padding-block:7px}
+}
+@media(max-width:410px),(orientation:landscape) and (max-width:790px){
+ .mail-row .pill{padding-inline:11px;gap:7px;font-size:13px}
+ .mail-row .pill svg{width:16px}
+}
+@media(max-width:355px),(orientation:landscape) and (max-width:615px){
+ .mail-row .pill svg{display:none}
+ .mail-row .pill{padding-inline:9px;font-size:12px}
+ .mail-row button{width:38px;height:38px}
+ .kicker{font-size:10px;gap:6px}
+}
 /* The experiment workbench. */
 [data-route=playground] #story{width:min(42vw,466px);--pad:clamp(17px,2.15vw,27px);z-index:3}
 [data-route=playground] .story-top{padding-block:10px 4px}
@@ -389,6 +465,35 @@ body:not(.clean)[data-route=home].close-view #veil{background:linear-gradient(90
  .no-gl [data-route=playground] #story.expanded{top:78px}
  .no-gl [data-route=playground] #flat{max-width:92vw}
 }
+/* Landmark signs follow the corresponding buildings as the camera moves. */
+#landmarks{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+#landmarks a{position:absolute;left:0;top:0;translate:-50% -50%;width:46px;height:46px;display:grid;place-items:center;pointer-events:auto;color:var(--gold);transition:none;touch-action:manipulation}
+#landmarks a:before{content:'';width:1px;height:calc(17px + var(--extra,0px));background:linear-gradient(var(--gold),#fff8db88);position:absolute;top:calc(50% + 15px)}
+#landmarks a:after{content:'';position:absolute;top:calc(50% + 30px + var(--extra,0px));width:5px;height:5px;border-radius:50%;background:#fff1be;box-shadow:0 0 8px #ff9100}
+.pin-disc{width:35px;height:35px;display:grid;place-items:center;border:1px solid #ffdb99ed;border-radius:50%;background:#16212dce;box-shadow:0 3px 12px #19060360,inset 0 0 8px #eb9c4330;transition:transform .3s,background .3s,color .3s}
+.pin-disc svg{width:18px;height:18px;stroke-width:1.65}
+.pin-caption{position:absolute;bottom:calc(100% + 3px);white-space:nowrap;background:#19232ef5;color:var(--paper);text-shadow:none;border-radius:20px;padding:6px 13px;font-size:13px;line-height:1.4;box-shadow:0 3px 14px #09132142;pointer-events:none;opacity:0;transform:translate(var(--nudge,0px),5px);transition:transform .26s,opacity .22s}
+.pin-caption small{color:var(--gold);font-size:inherit}
+#landmarks .lit{z-index:2}
+#landmarks .lit .pin-disc{transform:scale(1.18);background:var(--gold);color:var(--ink);box-shadow:0 0 24px #ffbd58c9}
+#explore{z-index:3}
+#explore a.lit{background:#ffe8c225;color:var(--gold)}
+#landmarks .lit .pin-caption,#secret:is(:focus-visible,:hover) .pin-caption{opacity:1;transform:translate(var(--nudge,0px),0)}
+#secret svg{filter:drop-shadow(0 0 8px #fd912d)}
+#secret:hover svg{scale:1.18}
+#secret:focus-visible{outline-offset:0}
+.preset-label svg{order:3;transform:rotate(-90deg);width:13px;height:13px;margin-left:-5px;color:var(--gold);transition:transform .3s}
+.preset-label[aria-expanded=true] svg{transform:rotate(90deg)}
+.preset-label{min-height:40px}
+@media(orientation:portrait),(max-width:700px){
+ #landmarks a{width:42px;height:42px}
+ .pin-disc{width:30px;height:30px}
+ .pin-disc svg{width:16px;height:16px}
+ #landmarks a:before{height:calc(11px + var(--extra,0px));top:calc(50% + 14px)}
+ #landmarks a:after{top:calc(50% + 23px + var(--extra,0px))}
+ .pin-caption{padding:5px 11px;font-size:12px}
+ .preset-label svg{margin-left:0}
+}
 </style>
 </head>
 <body>
@@ -421,6 +526,10 @@ body:not(.clean)[data-route=home].close-view #veil{background:linear-gradient(90
 <symbol id="glyph-reset" viewBox="0 0 24 24"><path d="M3 5v6h6M3 11a9 9 0 1 1 2 7"/></symbol>
 <symbol id="glyph-focus" viewBox="0 0 24 24"><path d="M9 3H3v6m12-6h6v6M9 21H3v-6m12 6h6v-6"/></symbol>
 <symbol id="glyph-camera" viewBox="0 0 24 24"><path d="M2 7h5l2-3h6l2 3h5v13H2z"/><circle cx="12" cy="13" r="4"/></symbol>
+<symbol id="glyph-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1"/></symbol>
+<symbol id="glyph-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+<symbol id="glyph-contract" viewBox="0 0 24 24"><path d="M3 9h6V3m6 0v6h6m0 6h-6v6m-6 0v-6H3"/></symbol>
+<symbol id="glyph-save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></symbol>
 </svg>
 <div id="ui">
  <header id="bar">
@@ -440,14 +549,15 @@ body:not(.clean)[data-route=home].close-view #veil{background:linear-gradient(90
    <p class="topics">Software Engineering <b>·</b> AI Applications <b>·</b> Agents <b>·</b> Evals</p>
    <a href="#explore" class="pill" style="width:fit-content">Enter my world <svg aria-hidden="true"><use href="#glyph-arrow"/></svg></a>
   </div>
-  <div id="explore" class="panel" hidden></div>
+  <div id="landmarks" hidden></div>
+  <div id="explore" class="panel" role="navigation" aria-label="Explore the island" hidden></div>
   <section id="story" class="panel" tabindex="-1" hidden></section>
-  <a id="secret" href="#playground" aria-label="Discover the Agent Playground" title="The Agent Playground" hidden><svg aria-hidden="true"><use href="#glyph-maple"/></svg></a>
+  <a id="secret" href="#playground" aria-label="Discover the Agent Playground" hidden><svg aria-hidden="true"><use href="#glyph-maple"/></svg><span class="pin-caption">Agent Playground</span></a>
  </main>
  <footer id="base">
   <div id="tip"><svg aria-hidden="true"><use href="#glyph-mouse"/></svg><span class="mouse">Drag to orbit</span><span class="touch">Swipe to orbit</span><span class="spacer"></span><span class="mouse">Scroll to zoom</span><span class="touch">Pinch to zoom</span></div>
   <div class="preset">
-   <button class="preset-label" title="Choose camera" aria-controls="cameras"><span>01</span><strong>Sanctuary</strong></button>
+   <button class="preset-label" title="Choose camera" aria-controls="cameras" aria-expanded="false"><span>01</span><strong>Sanctuary</strong><svg aria-hidden="true"><use href="#glyph-right"/></svg></button>
    <button id="prev" class="glass" aria-label="Previous view"><svg><use href="#glyph-left"/></svg></button>
    <button id="next" class="glass" aria-label="Next view"><svg><use href="#glyph-right"/></svg></button>
   </div>
@@ -527,6 +637,23 @@ let route='home',preset=0,lab=null,dirty=true;
 const portrait=()=>innerHeight>=innerWidth;
 const secret=$('#secret');
 const defaultScene=()=>route==='home'?presets[preset][0]:route;
+const landmarkLayer=$('#landmarks');
+const landmarks=places.slice(1,-1).map(([id,name,ic,site],i)=>{
+ const pin=document.createElement('a'),link=$('#explore').children[i];
+ pin.href='#'+id;pin.tabIndex=-1;
+ pin.setAttribute('aria-label',name+' at '+site);
+ pin.innerHTML=`<span class="pin-disc">${icon(ic)}</span><span class="pin-caption">${name} <small>· ${site}</small></span>`;
+ landmarkLayer.append(pin);
+ const light=on=>{pin.classList.toggle('lit',on);link.classList.toggle('lit',on)};
+ for(const a of [link,pin]){
+   a.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')light(true)});
+   a.addEventListener('pointerleave',()=>light(false));
+   a.addEventListener('focus',()=>{if(a.matches(':focus-visible'))light(true)});
+   a.addEventListener('blur',()=>light(false));
+ }
+ return {id,pin,light};
+});
+const heroLink=$('#hero .pill');
 function updateSceneControls(){
  $('#ranges').innerHTML=['wind','sunset','bloom'].map(key=>`
  <label class="control">${icon(key)}${key[0].toUpperCase()+key.slice(1)}
@@ -609,6 +736,9 @@ function updatePreset(){
  const label=$('.preset-label');
  label.querySelector('span').textContent='0'+(preset+1);
  label.querySelector('strong').textContent=presets[preset][1];
+ const site=places.find(p=>p[0]===presets[preset][0]&&p[0]!=='home');
+ heroLink.href=site?'#'+site[0]:'#explore';
+ heroLink.firstChild.nodeValue=site?site[1]+' ':'Enter my world ';
  $$('#cameras button[data-preset]').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===preset)));
 }
 function showPreset(i){
@@ -788,36 +918,157 @@ const esc=value=>String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','
 const external=(href,label,cls='link')=>`<a class="${cls}" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(label)} ${icon('out')}</a>`;
 const heading=s=>`<h2 id="pageTitle">${s}</h2>`;
 const numbered=items=>items.map(([title,body],i)=>`<article class="item"><span>0${i+1}</span><div><h3>${title}</h3><p>${body}</p></div></article>`).join('');
-function filterList(host,items,display,filters){
+function filterList(host,items,display,filters,selected=0){
  const used=filters.filter(f=>items.some(o=>o.tags.includes(f)));
  host.innerHTML=`${used.length>1?`<div class="chips" role="group" aria-label="Filter by category">${['All',...used].map((f,i)=>`<button aria-pressed="${!i}" class="tag">${esc(f)}</button>`).join('')}</div>`:''}<div class="results"></div>`;
  const results=host.querySelector('.results');
+ results.setAttribute('aria-live','polite');
  results.innerHTML=items.map(display).join('');
  host.querySelectorAll('.tag').forEach((btn,i)=>btn.onclick=()=>{
    host.querySelectorAll('.tag').forEach(b=>b.setAttribute('aria-pressed',String(btn===b)));
    results.innerHTML=items.filter(o=>!i||o.tags.includes(used[i-1])).map(display).join('');
  });
+ if(selected)host.querySelectorAll('.tag')[selected]?.click();
 }
+let galleryView=null;
 function showProjects(page){
  const slug=location.hash.split('/')[1],project=projects.find(o=>o.id===slug);
  if(project){
    const {name,repo,stack,sections,evidence}=project,url=profile.github+'/'+repo;
    page.innerHTML=`<a class="back" href="#projects">${icon('left')}All projects</a>${heading(name)}<p class="meta">${stack}</p>
    <div class="source">${external(url,'Source code')}${evidence?external(url+'/'+evidence[1],evidence[0]):''}</div>
-   ${sections.map(([h,p])=>`<h3>${h}</h3><p>${p}</p>`).join('')}${external(url,'View repository','pill')}`;
+   ${sections.map(([h,p],i)=>`<h3>${h}</h3><p>${p}</p>${project.id==='odc'&&!i?'<section id="turnStudy" aria-label="Interactive turn analysis"></section>':''}`).join('')}
+   ${external(url,'View repository','pill')}`;
+   if(project.id==='odc')turnStudy($('#turnStudy'));
+   document.title=name+' — Yassine Amzil';
  }else{
    page.innerHTML=heading('Projects')+'<div id="gallery"></div>';
    filterList($('#gallery'),projects.map(p=>({...p,tags:p.tags.map(i=>categories[i])})),p=>
     `<a class="entry ${p.id==='odc'?'featured':''}" href="#projects/${p.id}">
       <span class="meta">${p.id==='odc'?'Featured experiment':p.stack}</span>
       <h3>${p.name} ${icon('arrow')}</h3><p>${p.blurb}</p>
-     </a>`,categories);
+      ${p.id==='odc'?`<span class="study-hint">${icon('play')}Try a turn from a recorded match</span>`:''}
+     </a>`,categories,galleryView?.filter);
+   if(galleryView)page.scrollTop=galleryView.top;
  }
 }
 function showResources(page){
  page.innerHTML=heading('Resources')+'<div id="library"></div>';
  const items=resources.map(([title,category,url,desc])=>({title,tags:[category],url,desc}));
  filterList($('#library'),items,o=>`<article class="entry"><span class="meta">${o.tags[0]}</span><h3>${external(o.url,o.title)}</h3><p>${o.desc}</p></article>`,items.map(o=>o.tags[0]).filter((x,i,a)=>a.indexOf(x)===i));
+}
+// One recorded position from codinggame, outputs/diagnostics/turn4/fixture.json.
+// A single-turn reduction of engine/transition.py. Both sides can reinforce 10.
+// The quiet branch reproduces the old evaluator's assumption, not a legal pass.
+const odcGraph=[[4,6,8,10],[5,7,9,10],[4,8],[5,9],[0,2,8],[1,3,9],[0,8],[1,9],[0,2,4,6],[1,3,5,7],[1,0,13],
+ [17,19,20],[14,19,20],[17,10],[12,15,18,20],[14,16,18],[15],[11,13,19],[14,15,20],[11,12,17,20],[11,12,14,18,19]];
+function resolveTurn(spread,reply){
+ const troops=[[3,0],[0,4],[5,0],[0,5],[2,0],[0,1],[2,0],[0,1],[3,0],[0,1],[5,5],...Array.from({length:10},()=>[0,0])];
+ troops[10][0]+=5;
+ if(reply)troops[10][1]+=5;
+ if(spread){
+   troops[10][0]-=5;
+   for(const i of odcGraph[10])troops[i][0]++;
+ }
+ const control=([ours,theirs])=>Math.sign(ours-theirs);
+ const before=troops.map(control);
+ // Neighbor influence is simultaneous. Never use an already updated cell.
+ odcGraph.forEach((links,i)=>{
+   const influence=links.reduce((s,j)=>s+before[j],0);
+   if(influence<0&&troops[i][0])troops[i][0]--;
+   if(influence>0&&troops[i][1])troops[i][1]--;
+ });
+ const owners=troops.map(control);
+ return {owners,troops,score:[1,-1].map(side=>owners.filter(o=>o===side).length)};
+}
+function turnStudy(root){
+ const coordinates=[[85,31],[85,105],[13,52],[13,84],[25,12],[25,124],[119,10],[119,126],[57,42],[57,94],
+ [134,68],[261,22],[293,94],[188,68],[339,91],[365,51],[388,17],[230,68],[347,124],[252,114],[307,46]];
+ const connections=odcGraph.map((row,i)=>row.map(j=>j>i?`<path d="M${coordinates[i]}L${coordinates[j]}"/>`:'').join('')).join('');
+ const group=coordinates.map(([x,y],i)=>{
+   const key=i===10||i===13;
+   return `<g transform="translate(${x} ${y})">${key?'<circle r="20" class="orbit"/>':''}<circle class="planet" r="${key?15:6.4}"/>${key?`<text y="5">${i}</text>`:''}</g>`;
+ }).join('');
+ root.innerHTML=`<div class="topline"><span class="meta">Turn 04 · Seed 777777</span><span id="situation"></span></div>
+ <h3>Would you spread or hold?</h3>
+ <p>Both sides have five units on planet 10. Our agent adds five more. Spreading costs five units and sends one to each neighbor. Holding keeps all ten in place.</p>
+ <div class="decide" role="group" aria-label="Our agent’s move"><button>Spread</button><button>Hold</button></div>
+ <label class="reinforce"><input type="checkbox" checked> Opponent adds five units too</label>
+ <svg viewBox="0 0 400 136" aria-hidden="true" class="orbit-map"><g class="edges">${connections}</g>${group}</svg>
+ <div aria-live="polite" aria-atomic="true" class="finding"><div class="tally"><span>Our planets</span><strong></strong><span>Opponent’s</span></div>
+ <p></p></div>
+ ${external(profile.github+'/codinggame/blob/87cb7a2de6aa6e5bc0b72a9348b244afeffcf26a/outputs/diagnostics/turn4/counterfactual.json','Check the turn data')}`;
+ const choice=root.querySelectorAll('button'),reply=root.querySelector('input');
+ const nodes=root.querySelectorAll('.planet');
+ let spread=true;
+ function draw(){
+   const actual=reply.checked;
+   const {owners,score}=resolveTurn(spread,actual);
+   choice.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===Number(!spread))));
+   nodes.forEach((p,i)=>p.parentNode.setAttribute('data-side',owners[i]));
+   root.querySelector('#situation').textContent=actual&&spread?'Recorded turn':actual?'Alternative move':'Old assumption';
+   root.querySelector('.tally strong').textContent=score.join(' – ');
+   root.querySelector('.finding p').textContent=spread?
+     (actual?'The opponent takes 10. Our unit on 13 disappears in attrition. Uncheck the reply to see what the model missed.':
+      'Without the reply, our agent keeps 10 and gains 13. That apparent lead depends on ignoring the opponent’s move.'):
+     (actual?'Planet 10 stays tied at ten units each. Neither side controls it, and the agent avoids falling behind this turn.':
+      'Without the reply, holding wins planet 10 but leaves 13 empty. The old evaluator preferred spreading.');
+ }
+ choice.forEach((b,i)=>b.onclick=()=>{spread=!i;draw()});
+ reply.onchange=draw;draw();
+}
+// Reading controls and local clipboard actions. Failed writes leave selectable text.
+async function copyText(button,value,feedback){
+ clearTimeout(button.release);
+ const original=button.dataset.icon||'copy';
+ try{
+   await navigator.clipboard.writeText(value);
+   button.innerHTML=icon('check');feedback.textContent='Copied';
+   button.release=setTimeout(()=>{button.innerHTML=icon(original);feedback.textContent=''},2400);
+ }catch{
+   const field=document.createElement('input');field.readOnly=true;field.value=value;
+   field.className='copy-field';field.setAttribute('aria-label','Select and copy');
+   feedback.replaceChildren(field);field.focus();field.select();
+ }
+}
+function stretchControl(label){
+ return `<button id="stretch" class="small-btn" aria-label="Expand ${label}" aria-expanded="false">${icon('focus')}</button>`;
+}
+function bindStretch(label){
+ const story=$('#story'),button=$('#stretch'),grip=story.querySelector('.story-top');
+ function expand(on){
+   story.classList.toggle('expanded',on);
+   button.setAttribute('aria-expanded',String(on));
+   button.setAttribute('aria-label',(on?'Shrink ':'Expand ')+label);
+   button.innerHTML=icon(on?'contract':'focus');
+ }
+ expand(story.classList.contains('expanded'));
+ button.onclick=()=>expand(!story.classList.contains('expanded'));
+ let down=null;
+ grip.onpointerdown=e=>{
+   if(e.target.closest('a,button')||!button.offsetWidth||e.button!==0)return;
+   grip.setPointerCapture(e.pointerId);down=e.clientY;
+ };
+ grip.onpointerup=e=>{
+   if(down===null)return;
+   if(abs(e.clientY-down)>23)expand(e.clientY<down);
+   down=null;
+ };
+ grip.onpointercancel=()=>{down=null};
+}
+let stopReading;
+function trackReading(content){
+ const bar=$('.read-meter');
+ function update(){
+   const height=content.scrollHeight,viewport=content.clientHeight,at=content.scrollTop;
+   bar.hidden=height<=viewport+2;
+   if(!bar.hidden)bar.style.setProperty('--read',clamp((at+viewport)/height));
+   content.classList.toggle('more',height>viewport+at+3);
+ }
+ const size=new ResizeObserver(update),changes=new MutationObserver(update);
+ size.observe(content);changes.observe(content,{childList:true,subtree:true});
+ content.onscroll=update;update();
+ stopReading=()=>{size.disconnect();changes.disconnect();content.onscroll=null;stopReading=null};
 }
 // RSS is optional data. No remote HTML, images or script enter the page.
 // A publication may restrict cross-origin reads. In that case visitors keep
@@ -884,7 +1135,8 @@ function showPage(id){
  story.innerHTML=`
   <div class="story-top topline">
    <span class="kicker">${icon(place[2])}${place[3]}</span>
-   <a class="small-btn" href="#explore" aria-label="Close and explore">${icon('close')}</a>
+   <div class="row">${stretchControl('reading panel')}<a class="small-btn" href="#explore" aria-label="Close and explore">${icon('close')}</a></div>
+   <div class="read-meter" aria-hidden="true" hidden></div>
   </div>
   <div class="scroll" tabindex="0"></div>
   <div class="pager">
@@ -904,9 +1156,14 @@ function showPage(id){
    content.innerHTML=heading("Let's talk.")+`
    <p>I'm always interested in conversations about software engineering, AI applications, agents, evaluations and interesting things people are building.</p>
    <p>If you're working on something curious, want to exchange ideas or simply want to say hello, feel free to reach out.</p>
-   <a class="pill" href="mailto:${profile.email}">${icon('contactIcon')}${profile.email}</a>
+   <div class="mail-row"><a class="pill" href="mailto:${profile.email}">${icon('contactIcon')}${profile.email}</a>
+   <button class="small-btn" id="copyEmail" title="Copy email address" aria-label="Copy email address">${icon('copy')}</button></div>
+   <span class="copy-feedback" role="status"></span>
    <div class="source">${[['github','GitHub'],['substack','Substack'],['linkedin','LinkedIn']].map(([k,label])=>profile[k]?external(profile[k],label):'').join('')}</div>`;
+   $('#copyEmail').onclick=e=>copyText(e.currentTarget,profile.email,content.querySelector('.copy-feedback'));
  }
+ bindStretch('reading panel');
+ trackReading(content);
 }
 // Simulation core. No DOM, scene objects or time dependency. The same factory
 // runs on the main thread for inspection and in a worker for paired comparisons.
@@ -2945,7 +3202,7 @@ addEventListener('resize',resize);
 // Lens shifts reserve reading space without distorting the orbit centre.
 const rigs={
  home:[0,3.28,0,.392,.154,41.1,34],
- explore:[0,3.18,0,.224,.226,34.6,37],
+ explore:[0,3.18,0,.275,.226,34.6,37],
  about:[-.48,4.38,-1.48,-.51,.099,20.3,37],
  projects:[7.12,1.07,1.18,-.18,.235,10.7,38],
  notes:[-1.58,1.73,1.92,.43,.124,10.55,40],
@@ -2967,7 +3224,7 @@ function destination(name){
    if(board)a[5]=mx(a[5],31.4/widened+2.4);
    dy=home?-.369:map?-.12:board?-.387:-.39;
    if(home&&name==='home')a[5]=mx(a[5],70/widened);
-   if(map)a[5]=mx(a[5],41/widened);
+   if(map){a[5]=mx(a[5],41/widened);a[3]=.303}
    if(!home&&!map&&!board)a[5]*=mx(1,1.93/widened);
  }else{
    if(route==='home'){
@@ -2988,6 +3245,45 @@ function destination(name){
 }
 plantOverlook();
 let current=destination('home'),target=current.slice(),flight=null;
+const markers={
+ about:V(-.48,7.55,-1.6),projects:V(6.84,1.59,1.64),notes:V(-2.06,1.23,3.42),
+ zen:V(-9.3,.64,-.49),resources:V(-6.85,4.4,-5.8),contact:V(9.77,3.28,1.13)
+};
+const leafSpot=V(1.96,.55,4.55),projection=new T.Matrix4(),lastProjection=new T.Matrix4();
+let mapState='';
+function placeSigns(){
+ const map=route==='explore',show=map||route==='home'&&defaultScene()==='pond';
+ if(!show){
+   if(mapState){secret.hidden=landmarkLayer.hidden=true;mapState=''}
+   return;
+ }
+ projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
+ if(mapState===route&&lastProjection.equals(projection))return;
+ lastProjection.copy(projection);mapState=route;
+ const w=innerWidth,h=innerHeight,small=portrait()||w<=700,occupied=[];
+ const edge=map?h-(portrait()?201:h<=575?70:98):h-74;
+ function project(node,position,offset,half){
+   const p=position.clone().applyMatrix4(projection);
+   const x=(p.x+1)*w*.5,base=(1-p.y)*h*.5;
+   const minGap=small?43:47;
+   let y=base-offset;
+   // Stagger adjacent signs on narrow screens. Keep the dots on their landmarks.
+   for(const [u,v] of occupied){
+     if(abs(x-u)<minGap&&abs(y-v)<minGap)y=v-minGap;
+   }
+   const ok=p.z<1&&p.z>-1&&x>=22&&x<=w-22&&y>=60&&y<edge&&base-y-offset<=49&&
+     !occupied.some(([u,v])=>abs(x-u)<minGap&&abs(y-v)<minGap);
+   node.hidden=!ok;
+   if(!ok)return;
+   occupied.push([x,y]);
+   node.style.transform=`translate3d(${round(x)}px,${round(y)}px,0)`;
+   node.style.setProperty('--nudge',round(clamp(x,half,w-half)-x)+'px');
+   if(offset)node.style.setProperty('--extra',round(base-offset-y)+'px');
+ }
+ project(secret,leafSpot,0,85);
+ landmarkLayer.hidden=!map;
+ if(map)for(const {pin,id} of landmarks)project(pin,markers[id],small?25:33,104);
+}
 function move(name,instant=false){
  target=destination(name);dirty=true;
  target[3]=current[3]+Math.atan2(sin(target[3]-current[3]),cos(target[3]-current[3]));
@@ -3015,12 +3311,7 @@ function place(now,dt){
  camera.projectionMatrix.elements[8]=-shift;camera.projectionMatrix.elements[9]=vertical;
  camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();camera.updateMatrixWorld();
  frameTrees.visible=!portrait()&&r>30&&abs(z)<1&&abs(x)<1;
- const show=route==='explore'||(route==='home'&&defaultScene()==='pond');
- if(show){
-   const p=V(1.96,.55,4.55).project(camera);
-   secret.style.left=(p.x+1)*50+'%';secret.style.top=(1-p.y)*50+'%';
-   secret.hidden=p.z>1||abs(p.x)>.96||abs(p.y)>.91;
- }else secret.hidden=true;
+ placeSigns();
 }
 addEventListener('resize',()=>{plantOverlook();move(defaultScene(),true);dirty=true});
 const pointers=new Map();
@@ -3116,7 +3407,7 @@ function labFrame(){
  story.setAttribute('aria-labelledby','pageTitle');
  story.innerHTML=`
  <div class="story-top topline"><span class="kicker">${icon('foxIcon')}Algorithmic agents</span>
- <div class="row"><button id="stretch" class="small-btn" aria-label="Expand controls" aria-expanded="false">${icon('focus')}</button>
+ <div class="row">${stretchControl('controls')}
  <a class="small-btn" href="#explore" aria-label="Leave playground">${icon('close')}</a></div></div>
  <div class="lab-scroll scroll" tabindex="0">
   ${heading('The Agent Playground')}
@@ -3171,11 +3462,7 @@ function labFrame(){
     <div id="tables"></div>
   </section>
  </div>`;
- $('#stretch').onclick=e=>{
-   const expanded=story.classList.toggle('expanded');
-   e.currentTarget.setAttribute('aria-expanded',String(expanded));
-   e.currentTarget.setAttribute('aria-label',expanded?'Shrink controls':'Expand controls');
- };
+ bindStretch('controls');
 }
 function openLab(){
  if(!lab)lab=buildLab();
@@ -3365,16 +3652,25 @@ function buildLab(){
  return {enter,leave(){pause();stopBatch();garden.root.visible=false;$('#story').classList.remove('expanded')},get active(){return !paused()}};
 }
 function navigate(initial=false){
+ const previous=route,story=$('#story');
+ stopReading?.();
  const name=location.hash.slice(1).split('/')[0];
  const known=places.some(([id])=>id===name)||name==='explore';
  route=known?name:'home';
+ if(route!=='projects')galleryView=null;
+ else if(previous==='projects'&&$('#gallery')){
+   galleryView={filter:$$('#gallery .tag').findIndex(n=>n.matches('[aria-pressed=true]')),top:$('#story .scroll').scrollTop};
+ }
+ document.title=route==='home'?'Yassine Amzil — Autumn Sanctuary':
+   (places.find(([id])=>id===route)?.[1]||'Explore')+' — Yassine Amzil';
+ if(['home','explore','playground'].includes(route)&&previous!==route)story.classList.remove('expanded');
+ for(const item of landmarks)item.light(false);
  document.body.dataset.route=route;
  closePop();
  if(route!=='playground')lab?.leave();
  $('#hero').hidden=route!=='home';
  $('#base').hidden=route!=='home';
  $('#explore').hidden=route!=='explore';
- const story=$('#story');
  story.hidden=['home','explore'].includes(route);
  if(route==='home'){preset=0;updatePreset()}
  $$('#menu nav a').forEach(a=>{
@@ -3384,6 +3680,9 @@ function navigate(initial=false){
  if(!story.hidden&&typeof showPage==='function'){
    showPage(route);
    story.focus({preventScroll:true});
+ }else if(!initial){
+   const entry=route==='home'?heroLink:$('#explore a[href="#'+previous+'"]')||$('#explore a');
+   entry.focus({preventScroll:true});
  }
  world?.move(defaultScene(),initial);
  dirty=true;
