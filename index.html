@@ -40,7 +40,7 @@ button:disabled{opacity:.42;cursor:default}
 }
 body{font-size:15px;isolation:isolate}
 #veil{background:
- linear-gradient(90deg,#061321c9 0%,#0b1d2bb5 20%,#0b1c2a7a 34%,transparent 50%),
+ linear-gradient(90deg,#061321c9 0%,#0b1d2bb5 20%,#0b1c2a96 35%,#0a1a2738 44%,transparent 52%),
  linear-gradient(180deg,#0a192a54,transparent 11%,transparent 72%,#08142199)}
 body:not([data-route=home]) #veil{background:linear-gradient(#09182787,transparent 22%,transparent 75%,#0714249e)}
 svg{display:block;flex:none;width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
@@ -503,6 +503,44 @@ body:not(.clean)[data-route=home].close-view #veil{background:linear-gradient(90
  .pin-caption{padding:5px 11px;font-size:12px}
  .preset-label svg{margin-left:0}
 }
+#view.over-water:not(:active){cursor:pointer}
+#ripple{color:var(--paper);font-size:14px;min-height:40px;text-shadow:0 1px 6px #000}
+#ripple:hover,#ripple svg{color:var(--gold)}
+#ripple:not([hidden]) + #tip{display:none}
+@media(orientation:portrait){
+ #ripple{position:fixed;top:calc(max(var(--bar),env(safe-area-inset-top)) + 58px);padding:7px 15px;min-height:36px;background:#0c1b28a1;border-radius:25px;font-size:13px}
+ #ripple svg{width:17px;height:17px}
+}
+#saveScene{gap:9px;padding:10px 12px;margin-top:14px;border-radius:13px;background:#fff1;border:1px solid #ffefd533;font-size:13px;width:100%;min-height:44px}
+#saveScene:hover:not(:disabled){background:#ffd79421;border-color:#f8c38377}
+#saveScene svg{width:18px;color:var(--gold)}
+#photoSize{color:var(--gold);font-size:11.5px;margin-left:auto;font-variant-numeric:tabular-nums}
+@media(max-width:375px){
+ #saveScene{padding-inline:9px;font-size:12px;gap:5px}
+ #photoSize{font-size:11px}
+}
+/* Adjust light with a clear view of the scene. */
+#settings:has(input:active){background:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;border-color:transparent}
+#settings:has(input:active) :is(.topline,.settings-actions,#saveScene),#settings:has(input:active) .control:not(:has(input:active)){opacity:0}
+#settings .control:has(input:active){background:#101f2dd6;box-shadow:0 0 0 12px #101f2dd6;border-radius:6px}
+@media(orientation:portrait){
+ #settings{bottom:max(14px,env(safe-area-inset-bottom));top:auto;left:50%;translate:-50% 0;width:min(417px,100% - 24px);padding:15px 20px;max-height:calc(100dvh - 105px)}
+ #settings label.control{margin-top:10px;row-gap:2px}
+ #settings .settings-actions{padding-top:10px;margin-top:8px}
+ #settings #saveScene{margin-top:10px}
+ body:has(#settings:not([hidden])) :is(#hero,#base,#explore,#story){visibility:hidden}
+ body:has(#settings:not([hidden])) #veil{background:linear-gradient(#0a152966,transparent 25%,transparent 52%,#0d1b2caa)}
+}
+@media(orientation:portrait) and (max-height:670px),(orientation:landscape) and (max-height:515px){
+ #settings{padding-block:10px}
+ #settings label.control{margin-top:6px;grid-template-columns:16px 48px 1fr 32px;gap:8px;font-size:13px}
+ #settings input[type=range]{grid-area:1/3}
+ #settings output{grid-area:1/4}
+}
+@media(orientation:landscape) and (max-height:515px){
+ #settings .settings-actions{margin-top:7px;padding-top:8px}
+ #settings #saveScene{margin-top:8px;min-height:38px;padding:7px 12px}
+}
 </style>
 </head>
 <body>
@@ -577,6 +615,7 @@ body:not(.clean)[data-route=home].close-view #veil{background:linear-gradient(90
   <a id="secret" href="#playground" aria-label="Discover the Agent Playground" hidden><svg aria-hidden="true"><use href="#glyph-maple"/></svg><span class="pin-caption">Agent Playground</span></a>
  </main>
  <footer id="base">
+  <button class="inline" id="ripple" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 13a4 4 0 0 1 .5-2L12 5l3.5 6A4 4 0 1 1 8 13Z"/><path d="M5 14C-4 19 13 23 20 18q3-2-1-4"/></svg>Touch the water</button>
   <div id="tip"><svg aria-hidden="true"><use href="#glyph-mouse"/></svg><span class="mouse">Drag to orbit</span><span class="touch">Swipe to orbit</span><span class="spacer"></span><span class="mouse">Scroll to zoom</span><span class="touch">Pinch to zoom</span></div>
   <div class="preset">
    <button class="preset-label" title="Choose camera" aria-controls="cameras" aria-expanded="false"><span>01</span><strong>Sanctuary</strong><svg aria-hidden="true"><use href="#glyph-right"/></svg></button>
@@ -592,6 +631,10 @@ body:not(.clean)[data-route=home].close-view #veil{background:linear-gradient(90
     <button class="inline" id="cleanBtn" title="Hide controls (H)"><svg><use href="#glyph-focus"/></svg>Hide UI</button>
     <button class="inline" id="resetBtn"><svg><use href="#glyph-reset"/></svg>Reset</button>
    </div>
+   <button id="saveScene" class="inline" title="Save this view without text or controls">
+    <svg aria-hidden="true"><use href="#glyph-camera"/></svg>Save wallpaper
+    <span id="photoSize" role="status">PNG</span>
+   </button>
  </aside>
  <aside id="menu" class="panel pop" aria-label="Navigation" hidden>
   <div class="topline"><h2>Explore</h2><button class="small-btn" data-close aria-label="Close menu"><svg><use href="#glyph-close"/></svg></button></div>
@@ -684,6 +727,7 @@ function updateSceneControls(){
  motionLabel();
 }
 function motionLabel(){
+ $('#ripple').hidden=!opt.motion||preset!==1;
  $('#motionBtn').innerHTML=opt.motion?icon('pause')+'Pause':icon('play')+'Animate';
 }
 $('#ranges').oninput=e=>{
@@ -754,6 +798,7 @@ function clean(enable){
 $('#cleanBtn').onclick=()=>clean(true);
 $('#restore').onclick=()=>clean(false);
 function updatePreset(){
+ $('#ripple').hidden=!opt.motion||preset!==1;
  document.body.classList.toggle('close-view',preset!==0);
  const label=$('.preset-label');
  label.querySelector('span').textContent='0'+(preset+1);
@@ -848,6 +893,35 @@ function startAudio(){
  document.addEventListener('visibilitychange',()=>{syncAudio();resumeAudio()});
  syncAudio();resumeAudio();
 }
+// A tiny rising resonant bubble and a softer after-drop.
+function waterDrop(){
+ if(!playing)return;
+ for(const [delay,pitch,level] of [[0,465,.036],[.085,690,.014]]){
+   const v=audio.createOscillator(),env=audio.createGain(),at=audio.currentTime+delay;
+   v.frequency.setValueAtTime(pitch,at);v.frequency.exponentialRampToValueAtTime(pitch*1.68,at+.075);
+   env.gain.setValueAtTime(.0001,at);env.gain.exponentialRampToValueAtTime(level,at+.006);
+   env.gain.exponentialRampToValueAtTime(.0001,at+.22);
+   v.connect(env);env.connect(soundBus);v.start(at);v.stop(at+.23);
+ }
+}
+function download(blob,filename){
+ const url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+$('#saveScene').onclick=async e=>{
+ if(!world)return;
+ const button=e.currentTarget,status=$('#photoSize'),view=defaultScene();
+ button.disabled=true;status.textContent='Rendering…';
+ try{
+   const image=await world.capture();
+   download(image,'autumn-sanctuary-'+view+'.png');
+   status.textContent='PNG ready';
+ }catch{status.textContent='Try again'}
+ finally{
+   setTimeout(()=>{button.disabled=false;status.textContent=status.dataset.size||'PNG'},1700);
+ }
+};
 // Editable profile and portfolio content. Empty optional destinations stay hidden.
 const profile={
  name:'Yassine Amzil',email:'amzil.yassinesm@gmail.com',
@@ -1580,7 +1654,7 @@ const rgb=c=>Array.isArray(c)?c:[(c>>16&255)/255,(c>>8&255)/255,(c&255)/255];
 const shade=(c,k)=>rgb(c).map(x=>x*k);
 const blend=(a,b,t)=>{const q=rgb(b);return rgb(a).map((x,i)=>mix(x,q[i],t))};
 const uni=value=>({value});
-const U={clock:uni(0), gust:uni(opt.wind), autumn:uni(opt.sunset), glow:uni(opt.bloom),
+const U={heightPx:uni(1),clock:uni(0), gust:uni(opt.wind), autumn:uni(opt.sunset), glow:uni(opt.bloom),
   solar:uni(V()), shadowVP:uni(new T.Matrix4()), shadowTex:uni(null), grainTex:uni(null)};
 function shader(vs,fs,props={},uniforms={}) {
   return new T.ShaderMaterial({uniforms:{...U,...uniforms}, vertexShader:vs,fragmentShader:fs,
@@ -2423,6 +2497,23 @@ for(let i=0;i<12;i++){
 B.bake();
 const reflectRT=new T.WebGLRenderTarget(512,320);
 const refCam=camera.clone(),reflectVP=new T.Matrix4();
+const ripples=Array.from({length:4},()=>V(0,0,-20)),fishMotions=[];
+let rippleIndex=0;
+function disturb(x=pond[0],z=pond[1]){
+ if(!opt.motion)return;
+ const t=U.clock.value;
+ if(t-ripples[(rippleIndex+3)%4].z<.13)return;
+ ripples[rippleIndex].set(x,z,t);rippleIndex=(rippleIndex+1)%4;
+ for(const swim of fishMotions)swim(x,z);
+ waterDrop();dirty=true;
+}
+function hitPond(x,y){
+ if(!opt.motion||camera.position.y<waterY||!['pond','notes','home','explore'].includes(defaultScene()))return;
+ const p=V(x/innerWidth*2-1,1-y/innerHeight*2,.5).unproject(camera).sub(camera.position);
+ if(p.y>=0)return;
+ p.multiplyScalar((waterY-camera.position.y)/p.y).add(camera.position);
+ if(((p.x-pond[0])/2.13)**2+((p.z-pond[1])/1.56)**2<=1)return p;
+}
 const water=shader(`
  varying vec3 P;varying vec4 mirror;
  uniform mat4 reflectedVP;
@@ -2434,11 +2525,24 @@ const water=shader(`
  varying vec3 P;varying vec4 mirror;
  uniform sampler2D reflection;
  uniform float hasMirror;
+ uniform vec3 ripples[4];
  void main(){
    vec2 q=P.xz;
    vec3 V=normalize(cameraPosition-P);
    vec2 w=vec2(fb(q*vec2(.28,.49)+.023*clock),fb(q*vec2(.13,.67)-clock*.014))-.5;
    w+=.21*sin(q.yx*vec2(24.,16.)+clock*vec2(-1.8,1.54)+w*8.);
+   float crest=0.;
+   for(int i=0;i<4;i++){
+     float t=clock-ripples[i].z;
+     if(t<3.4){
+       vec2 delta=q-ripples[i].xy;
+       float r=max(.001,length(delta)),phase=r-1.23*t;
+       float packet=exp(-14.*phase*phase-1.05*t)*smoothstep(.01,.11,t);
+       float wave=sin(phase*(34.-min(t,2.)*3.)-.14+.94*w.x+.61*w.y)*packet;
+       w+=wave*.83*delta/r;
+       crest+=max(0.,wave)*(.48+.39*w.x);
+     }
+   }
    vec3 N=normalize(vec3(w.x*.23,1.,w.y*.28));
    float F=pow(1.-abs(dot(N,V)),3.);
    vec2 uv=mirror.xy/mirror.w*.5+.5+w*(.023+.022*gust);
@@ -2448,14 +2552,17 @@ const water=shader(`
    float spark=pow(max(0.,dot(reflect(-V,N),solar)),170.);
    c+=vec3(1.,.87,.58)*spark;
    c+=vec3(.27,.37,.39)*smoothstep(.33,.45,w.y);
-   gl_FragColor=vec4(c,.37+.48*F+.11*w.y);
- }`,{transparent:true,depthWrite:false},{reflection:uni(reflectRT.texture),reflectedVP:uni(reflectVP),hasMirror:uni(0)});
+   c+=vec3(.94,1.,.92)*crest;
+   gl_FragColor=vec4(c,.36+.48*F+.11*w.y+.47*crest);
+ }`,{transparent:true,depthWrite:false},{reflection:uni(reflectRT.texture),reflectedVP:uni(reflectVP),hasMirror:uni(0),ripples:uni(ripples)});
 disk(...[pond[0],waterY,pond[1],2.2,1.604,water]).renderOrder=4;
-const refGroup=new T.Group();refGroup.add(refCam);
+
+const pondBounds=new T.Sphere(V(pond[0],waterY,pond[1]),2.22),pondView=new T.Frustum();
 let refFrame=0;
 function mirrorPond(){
  const p=camera.position;
- if(p.distanceToSquared(V(1,1,3))>330||p.y<waterY||!landscape.visible){
+ if(p.distanceToSquared(pondBounds.center)>330||p.y<waterY||!landscape.visible||
+    !pondView.setFromProjectionMatrix(skyVP).intersectsSphere(pondBounds)){
     water.uniforms.hasMirror.value=0;return;
  }
  if(++refFrame%2===0&&water.uniforms.hasMirror.value)return;
@@ -2519,11 +2626,32 @@ for(let i=0;i<7;i++){
  b.tri([0,.065,-.129],[0,.11,.112],[0,.025,.24],paint,7);
  const koi=b.bake(poolGroup,scales),phase=i<4?i*PI/2:(i-4)*TAU/3,dir=i<4?1:-1,speed=i<4?.364:.49;
  koi.scale.setScalar(R(.56,.91));
+ // A passing wave deflects nearby fish. A damped return to their route
+ // and a bounded turn rate keep the head aligned with their actual travel.
+ const offset=new T.Vector2(),velocity=new T.Vector2();
+ let lastTime=-1;
+ fishMotions.push((x,z)=>{
+   const dx=koi.position.x-x,dz=koi.position.z-z,d=Math.hypot(dx,dz);
+   const force=2.8*(1-clamp(d/1.92))**2;
+   const a=Math.atan2(dz,dx)+dir*.43;
+   velocity.x+=force*cos(a);velocity.y+=force*sin(a);velocity.clampLength(0,2.8);
+ });
  ticks.push(t=>{
+   const delta=lastTime<0?0:mn(t-lastTime,.085);
+   if(t===lastTime)return;
+   lastTime=t;
    const angle=phase+t*dir*speed+.137*sin(t*1.1+phase);
    const rx=(i<4?1.57:.84)+.082*sin(phase+t*.81),rz=(i<4?1.12:.56)+.061*cos(phase+t*.82);
-   koi.position.set(pond[0]+rx*cos(angle),.131+.016*sin(angle*2.7),pond[1]+rz*sin(angle));
-   koi.rotation.y=Math.atan2(dir*rx*sin(angle),-dir*rz*cos(angle));
+   const oldX=koi.position.x,oldZ=koi.position.z;
+   velocity.addScaledVector(offset,-11*delta).multiplyScalar(Math.exp(-4.2*delta));
+   offset.addScaledVector(velocity,delta);
+   const x=rx*cos(angle)+offset.x,z=rz*sin(angle)+offset.y,edge=mx(1,Math.hypot(x/1.83,z/1.29));
+   koi.position.set(pond[0]+x/edge,.131+.016*sin(angle*2.7),pond[1]+z/edge);
+   if(!delta)koi.rotation.y=Math.atan2(dir*rx*sin(angle),-dir*rz*cos(angle));
+   else{
+     const yaw=Math.atan2(oldX-koi.position.x,oldZ-koi.position.z)-koi.rotation.y;
+     koi.rotation.y+=clamp(Math.atan2(sin(yaw),cos(yaw)),-5.2*delta,5.2*delta);
+   }
  });
 }
 // Drifting fallen petals, lily pads and their fine veins
@@ -2583,10 +2711,13 @@ const fallsMat=shader(`
   float m=fb(vec2(u*1.16+.138*n,t*.67));
   float streak=smoothstep(.34,.8,.48*n+.52*m);
   float edge=smoothstep(.27,.52,abs(u-.5)+.11*(n-.51));
-  float foam=.77*pow(streak,.79)+.09*edge+.124*smoothstep(.02,.45,v);
+  float foam=.69*pow(streak,.79)+.09*edge+.148*smoothstep(.02,.45,v);
   float turbulence=fb(vec2(P.x*.94+age,P.z*.93-clock*.73));
-  foam+=.23*smoothstep(.42,.71,turbulence)*(1.-smoothstep(.0,.19,v));
-  vec3 c=mix(vec3(.095,.433,.532),vec3(.97,.981,.94),foam);
+  float rim=1.-smoothstep(.0,.14,abs(v)+.05*(n-.51));
+  foam+=.44*smoothstep(.32,.74,turbulence)*rim;
+  float fiber=fb(vec2(u*2.4+age,v*.84-clock*.52+.07*n));
+  foam+=.16*smoothstep(.48,.71,fiber);
+  vec3 c=mix(vec3(.055,.395,.48),vec3(.99,.995,.972),min(1.,foam));
   float f=smoothstep(.484,.96,v+.57*(.63-n));
   float opacity=smoothstep(.0,.11,.5-abs(u-.5)+.205*(m-.42))*(1.-f);
   gl_FragColor=vec4(atmosphere(c,P),opacity*(.71+.29*foam)*smoothstep(-.157,-.079,v));
@@ -2613,7 +2744,7 @@ function cascade(x,y,z,w,depth,channel=0,n=4){
  const fall=mesh(moving,g,fallsMat);fall.renderOrder=5;
  for(let j=0;j<22;j++){
   const f=R(.56,1);
-  sprites.push([x+R(-.66,.66)*w,y-depth*f,z+R(.65,1.79),w*R(.67,1.74),0xc2e5f3,R(.12,.25)]);
+  sprites.push([x+R(-.68,.68)*w,y-depth*f,z+R(.65,1.79),w*R(.85,2.12),0xc9e7f6,R(.16,.3)]);
  }
  fallPositions.push([x,y,z,w,depth]);
 }
@@ -2656,18 +2787,21 @@ function spriteCloud(group,parent,fire=false){
     p.z+=.19;p.xy+=corner*length(modelMatrix[0].xyz);
     C=vec4(tint,amount.x*(.9+.09*f)*(.51+.78*autumn));
    #else
-    p.xy+=corner+vec2(.36*cos(clock+amount.y),.29*f);
+    p.xy+=corner+vec2(.55*cos(clock*.81+amount.y)+gust*.48,.36*f);
     C=vec4(tint,amount.x*(.8+.2*f));
    #endif
    gl_Position=projectionMatrix*p;
  }`,`
  varying vec4 C;varying vec2 q;
+ uniform sampler2D grainTex;
+ uniform float clock;
  void main(){
   float r=length(q);
   #ifdef LAMP
    float f=pow(max(1.-r,0.),4.);
   #else
-   float f=pow(max(1.-r*r,0.),2.);
+   float n=texture2D(grainTex,q*.23+vec2(-clock*.036,clock*.032)).g;
+   float f=pow(max(1.-r*r,0.),2.)*(.38+1.47*n);
   #endif
   gl_FragColor=vec4(C.rgb,f*C.a);
  }`,{defines:fire?{LAMP:1}:{},transparent:true,depthWrite:false,blending:fire?T.AdditiveBlending:T.NormalBlending});
@@ -2694,7 +2828,7 @@ spriteCloud(lamps,moving,true);
  attr(geo,'position',pos,3);attr(geo,'params',params,4);attr(geo,'tint',colors,3);
  const dust=shader(`
  attribute vec4 params;attribute vec3 tint;
- varying vec4 C;uniform float clock,gust,pxHeight;
+ varying vec4 C;uniform float clock,gust,heightPx;
  void main(){
    vec3 P=position;float t=clock*params.y+params.x;
    float a=1.;
@@ -2711,13 +2845,13 @@ spriteCloud(lamps,moving,true);
    C=vec4(tint,a);
    vec4 p=viewMatrix*vec4(P,1.);
    gl_Position=projectionMatrix*p;
-   gl_PointSize=clamp(params.w*pxHeight*1.7/(-p.z),1.,7.);
+   gl_PointSize=clamp(params.w*heightPx*1.7/(-p.z),1.,11.);
  }`,`
  varying vec4 C;
  void main(){gl_FragColor=vec4(C.rgb,C.a*(1.-smoothstep(.1,.5,length(gl_PointCoord-.5))));}
- `,{transparent:true,depthWrite:false,blending:T.AdditiveBlending},{pxHeight:uni(innerHeight)});
+ `,{transparent:true,depthWrite:false,blending:T.AdditiveBlending});
  const m=new T.Points(geo,dust);m.renderOrder=7;moving.add(m);
- ticks.push(()=>dust.uniforms.pxHeight.value=canvas.height);
+ ticks.push(()=>dust.uniforms.heightPx.value=canvas.height);
 }
 
 // Wind carries both maple samaras and cherry petals from living branches.
@@ -2773,17 +2907,36 @@ for(const isPink of [false,true]){
  void main(){
    vec2 st=vec2(tex.x,tex.y+.43*clock);
    float a=fb(st*vec2(.75,.37));
+   float lip=1.-smoothstep(.03,.39,tex.y);
+   float fret=fb(st*vec2(2.4,.72)+a*.12);
    vec3 c=mix(vec3(.04,.29,.346),vec3(.116,.543,.586),a+.36*(1.-tex.y));
-   c+=vec3(.48,.724,.74)*smoothstep(.56,.79,a);
+   c+=vec3(.4,.66,.69)*smoothstep(.55,.79,.65*a+.35*fret+.12*lip);
    gl_FragColor=vec4(c,(1.-smoothstep(.42,.96,tex.y))*.95);
  }`,{transparent:true,depthWrite:false}));
  channel.rotation.x=-PI/2;channel.position.set(1.21,.211,5.11);channel.renderOrder=3;
- for(let j=0;j<134;j++){
-   const x=R(.18,2.25),z=R(5.74,6.04);
-   const r=R(.012,.067);
-   B.ell(x,.247,z,r,r*.69,r*1.13,0xb2e2dc,5,4,3);
+ // Each bubble follows a short ballistic arc from the lip of the falls.
+ const foam=new T.BufferGeometry(),position=[],jets=[];
+ for(const [x,y,z,w] of fallPositions.slice(0,3))for(let j=0;j<round(172*w);j++){
+   position.push(x+R(-.5,.5)*w,y,z+R(-.24,.07));
+   jets.push(rand(),R(.47,1.65),R(.42,1.19),R(.009,.048));
  }
- B.bake(moving);
+ attr(foam,'position',position,3);attr(foam,'jet',jets,4);
+ const flecks=new T.Points(foam,shader(`
+   attribute vec4 jet;uniform float clock,gust,heightPx;varying float alpha;
+   void main(){
+     float s=fract(jet.x+clock*(1.6+.8*jet.y)),t=s*.46;
+     vec3 p=position+vec3(gust*t*t,jet.y*t-4.905*t*t,t*jet.z);
+     vec4 clip=projectionMatrix*viewMatrix*vec4(p,1.);
+     gl_Position=clip;
+     gl_PointSize=clamp(jet.w*heightPx*projectionMatrix[1][1]/clip.w,1.,15.);
+     alpha=sin(s*3.14159)*.89;
+   }`,`
+   varying float alpha;
+   void main(){
+     float r=length(gl_PointCoord-.5);
+     gl_FragColor=vec4(.87,1.,1.,alpha*(1.-smoothstep(.05,.5,r)));
+   }`,{transparent:true,depthWrite:false}));
+ flecks.renderOrder=6;moving.add(flecks);
 }
 // Eroded seams, tufted banks and patches of fallen leaves break up the silhouettes.
 {
@@ -3245,9 +3398,18 @@ function adapt(delay){
  const next=slow>=10?mx(.59,factor-.135):fast>=145?mn(1,factor+.075):factor;
  if(next!==factor){slow=fast=frames=0;factor=next;resize()}
 }
-function resize(){
- const w=innerWidth,h=innerHeight,px=mn(devicePixelRatio,1.85,sqrt(2400000/(w*h)))*factor;
+function photoScale(w,h){
+ const compact=matchMedia('(pointer:coarse)').matches||w<720;
+ return mn((compact?1920:2560)/mx(w,h),sqrt((compact?2150000:3500000)/(w*h)));
+}
+function resize(full=false){
+ const w=mx(1,innerWidth),h=mx(1,innerHeight),s=photoScale(w,h);
+ const px=full===true?s:mn(devicePixelRatio,1.85,sqrt(2400000/(w*h)))*factor;
  const W=mx(1,round(w*px)),A=mx(1,round(h*px));
+ const dims=$('#photoSize');
+ dims.dataset.size=round(w*s)+' × '+round(h*s);
+ if(!$('#saveScene').disabled)dims.textContent=dims.dataset.size;
+ U.heightPx.value=A;
  renderer.setSize(W,A,false);image.setSize(W,A);
  backdrop.setSize(mx(1,round(W*.76)),mx(1,round(A*.76)));lastSky=-10;
  const q=mx(2,round(W/4)),r=mx(2,round(A/4));
@@ -3259,6 +3421,16 @@ function resize(){
 }
 resize();
 addEventListener('resize',resize);
+let restoreSize=false;
+function capture(){
+ // Redraw the current pose at print resolution. Only this frame pays for
+ // the larger buffers, and no persistent drawing buffer is required.
+ return new Promise((resolve,reject)=>{
+   restoreSize=true;resize(true);
+   refreshSky();mirrorPond();post();
+   canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('Empty image')),'image/png');
+ });
+}
 
 // Camera rigs: focus xyz, orbit azimuth, elevation, distance and field of view.
 // Lens shifts reserve reading space without distorting the orbit centre.
@@ -3291,7 +3463,7 @@ function destination(name){
  }else{
    if(route==='home'){
      dx=clamp(.316-.06*(ratio-1.5),.23,.32);
-     const k=mx(1,1.55/ratio);a[6]=360/PI*Math.atan(k*Math.tan(a[6]*PI/360));
+     const k=mx(1,(name==='home'?1.73:1.55)/ratio);a[6]=360/PI*Math.atan(k*Math.tan(a[6]*PI/360));
      if(name!=='home')a[5]*=1.12;
    }else if(route==='explore'){
      a[5]*=mx(1,1.22/ratio);dy=-.031;
@@ -3377,6 +3549,8 @@ function place(now,dt){
 }
 addEventListener('resize',()=>{plantOverlook();move(defaultScene(),true);dirty=true});
 const pointers=new Map();
+let pondTap=null;
+$('#ripple').onclick=()=>disturb();
 function cancelFlight(){
  if(flight){target=current.slice();flight=null}
  dirty=true;
@@ -3392,10 +3566,19 @@ canvas.addEventListener('wheel',e=>{
 canvas.addEventListener('pointerdown',e=>{
  if(e.button!==0)return;
  canvas.setPointerCapture(e.pointerId);
+ const point=!pointers.size&&hitPond(e.clientX,e.clientY);
+ pondTap=point?{x:e.clientX,y:e.clientY,id:e.pointerId,point}:null;
  pointers.set(e.pointerId,[e.clientX,e.clientY]);
 });
 canvas.addEventListener('pointermove',e=>{
- const old=pointers.get(e.pointerId);if(!old)return;
+ const old=pointers.get(e.pointerId);
+ if(!old){
+   canvas.classList.toggle('over-water',!!hitPond(e.clientX,e.clientY));return;
+ }
+ if(pondTap){
+   if(Math.hypot(e.clientX-pondTap.x,e.clientY-pondTap.y)<7)return;
+   pondTap=null;
+ }
  const f=Array.from(pointers.values()).find(p=>p!==old);
  const {clientX:x,clientY:y}=e;
  if(f){
@@ -3409,10 +3592,17 @@ canvas.addEventListener('pointermove',e=>{
  }
  pointers.set(e.pointerId,[x,y]);
 });
-for(const action of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(action,e=>pointers.delete(e.pointerId));
-canvas.addEventListener('dblclick',()=>move(defaultScene()));
+for(const action of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(action,e=>{
+ if(pondTap?.id===e.pointerId){
+   if(action==='pointerup')disturb(pondTap.point.x,pondTap.point.z);
+   pondTap=null;
+ }
+ pointers.delete(e.pointerId);
+});
+canvas.addEventListener('dblclick',e=>{if(!hitPond(e.clientX,e.clientY))move(defaultScene())});
 
 function render(t,now,dt,delay){
+ if(restoreSize){resize();restoreSize=false;dirty=true}
  if(!dirty&&!opt.motion&&!flight&&target.every((v,i)=>v===current[i]))return;
  dirty=false;adapt(delay);
  U.clock.value=t;U.gust.value=opt.wind;U.autumn.value=opt.sunset;U.glow.value=opt.bloom;
@@ -3437,7 +3627,7 @@ function release(){
 function restore(){
  resize();bakeShadow();water.uniforms.hasMirror.value=0;
 }
-return {render,move,boardView,release,restore};
+return {render,move,boardView,release,restore,capture};
 }
 let world=null,clock=0,last=0,closeReading;
 const rootPage=document.documentElement;
