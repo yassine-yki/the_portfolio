@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#17222b">
+<meta name="author" content="Yassine Amzil">
+<meta property="og:title" content="Yassine Amzil — Autumn Sanctuary">
+<meta property="og:description" content="Explore my software projects, replay a game agent’s decision, and compare five algorithms in a miniature Japanese garden.">
+<meta property="og:type" content="website">
+<link rel="modulepreload" crossorigin href="https://cdn.jsdelivr.net/npm/three@0.174.0/build/three.core.min.js">
+<link rel="modulepreload" crossorigin href="https://cdn.jsdelivr.net/npm/three@0.174.0/build/three.module.min.js">
 <meta name="description" content="Yassine Amzil’s Autumn Sanctuary. Software projects, field notes and a playable garden for testing algorithmic agents.">
 <title>Yassine Amzil — Autumn Sanctuary</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23ac4225'/%3E%3Cpath fill='%23ffefd1' d='M20 4l3 11 9-6-4 11 9-1-12 8 6 4-10-2v8h-2v-8L9 31l6-4-12-8 9 1L8 9l9 6z'/%3E%3C/svg%3E">
@@ -23,7 +29,9 @@ button:disabled{opacity:.42;cursor:default}
 #loading{position:fixed;inset:0;background:radial-gradient(ellipse at 60% 50%,#443538,#131d27 75%);display:grid;place-content:center;text-align:center;letter-spacing:.18em;font:18px var(--serif);opacity:1;transition:opacity .75s;z-index:15;pointer-events:none}
 #loading:after{content:'';width:46px;height:1px;margin:20px auto;background:var(--gold);animation:pulse 1.4s ease-in-out infinite alternate}
 @keyframes pulse{to{transform:scaleX(2);opacity:.4}}
-.ready #loading{opacity:0}
+.ready #loading,.preview #loading{opacity:0;visibility:hidden;transition:opacity .65s,visibility 0s .65s}
+#loading .crest{margin:0 auto 18px;width:42px;height:42px}
+#loading{font-size:23px;letter-spacing:.01em}
 /* A quiet typographic layer above the landscape. */
 :root{
  --margin:clamp(24px,4.2vw,82px);--bar:clamp(25px,4vh,52px);
@@ -456,9 +464,10 @@ body:not(.clean)[data-route=home].close-view #veil{background:linear-gradient(90
 }
 
 
-#print{position:fixed;inset:0;pointer-events:none;width:100%;height:100%}
+#print,#outgoing{position:fixed;inset:0;pointer-events:none;width:100%;height:100%}
 .no-gl [data-route=playground] #story{left:var(--margin);translate:none}
 .no-gl [data-route=playground] #print{opacity:.25}
+.no-gl #landmarks{display:none}
 .no-gl #story{background:#141e28f5}
 @media(orientation:portrait){
  .no-gl [data-route=playground] #story{top:55%;left:2.5%;width:95%}
@@ -499,7 +508,20 @@ body:not(.clean)[data-route=home].close-view #veil{background:linear-gradient(90
 <body>
 <canvas id="view" aria-label="A five-storey pagoda, maple trees, waterfalls and a koi pond above a sea of clouds. Drag to orbit, pinch or scroll to zoom."></canvas>
 <div id="veil"></div>
-<div id="loading" role="status">Autumn Sanctuary</div>
+<div id="loading" role="status"><svg aria-hidden="true" class="crest"><use href="#glyph-maple"/></svg>Autumn Sanctuary</div>
+<noscript>
+ <style>body{height:100%;overflow:auto}#ui,#view,#veil,#loading{display:none}article{max-width:590px;margin:10vh auto;padding:20px}article p,article h2{margin:20px 0}</style>
+ <article>
+  <h1>Yassine Amzil</h1>
+  <p>Building intelligent systems. Understanding their limits.</p>
+  <p>I'm interested in software engineering, AI agents and how to evaluate their decisions. This site's interactive garden needs JavaScript. You can still browse my work here.</p>
+  <h2>Selected projects</h2>
+  <p><a href="https://github.com/yassine-yki/codinggame">ODC Champions 2026</a> · Replaying turns and comparing agent strategies.</p>
+  <p><a href="https://github.com/yassine-yki/house-always-wins0">Royal Spin</a> · A shared multiplayer game with separate views for the room, players and host.</p>
+  <p><a href="https://github.com/yassine-yki/Questions-pour-un-champion">Questions pour un champion</a> · Keeping a quiz room in sync across WebSocket connections.</p>
+  <a href="https://substack.com/@yassineyki">Field Notes</a> · <a href="mailto:amzil.yassinesm@gmail.com">Email me</a>
+ </article>
+</noscript>
 <svg xmlns="http://www.w3.org/2000/svg" id="symbols" aria-hidden="true">
 <symbol id="glyph-maple" viewBox="0 0 40 40"><path d="M20 0 22 8 24 6 23 15 30 8 30 11 37 6 33 15 36 14 27 22 34 21 32 24 40 24 32 28 34 30 24 29 30 35 21 31 20.7 40 19 40 19 31 10 35 16 29 6 30 8 28 0 24 8 24 6 21 13 22 4 14 7 15 3 6 10 11 10 8 17 15 16 6 18 8Z"/></symbol>
 <symbol id="glyph-sliders" viewBox="0 0 24 24"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.2"/><circle cx="15" cy="17" r="2.2"/></symbol>
@@ -604,18 +626,18 @@ const sceneDefaults={sunset:.72,wind:.46,bloom:.6,motion:true};
 const opt={...sceneDefaults,sound:true};
 const canvas=$('#view');
 let T,renderer;
-try {
-  // A second CDN mirrors the same pinned Three.js distribution.
-  const loadThree=origin=>Promise.race([
+// Start fetching the one module immediately. Navigation and the 2D board work
+// independently while either mirror is still loading.
+async function loadThree(origin){
+ let timer;
+ try{
+   return await Promise.race([
     import(origin+'/three@0.174.0/build/three.module.min.js'),
-    new Promise((_,reject)=>setTimeout(()=>reject(new Error('CDN timeout')),6000))
-  ]);
-  T=await loadThree('https://cdn.jsdelivr.net/npm').catch(()=>loadThree('https://unpkg.com'));
-  renderer=new T.WebGLRenderer({canvas,alpha:false,antialias:false,powerPreference:'high-performance',stencil:false});
-} catch(error) {
-  document.documentElement.classList.add('no-gl','ready');
-  console.warn('3D scene unavailable. Using the reading view.',error);
+    new Promise((_,reject)=>timer=setTimeout(()=>reject(new Error('CDN timeout')),6300))
+   ]);
+ }finally{clearTimeout(timer)}
 }
+const threeReady=loadThree('https://cdn.jsdelivr.net/npm').catch(()=>loadThree('https://unpkg.com'));
 // The destinations double as deep links and as the keyboard-accessible map.
 const places=[
  ['home','Home','homeIcon','Sanctuary'],
@@ -764,7 +786,7 @@ addEventListener('keydown',e=>{
 });
 
 // Synthesized water, filtered wind and a sparse pentatonic bell.
-const audioBtn=$('#audioBtn');
+const audioBtn=$('#audioBtn'),music=seeded(9753);
 let audio=null,soundBus,windBus,toneTimer,playing=false;
 function soundscape(){
  const ctx=audio=new (window.AudioContext||window.webkitAudioContext)();
@@ -784,14 +806,14 @@ function soundscape(){
 }
 function bell(){
  if(!playing)return;
- const t=audio.currentTime,note=pick([293.66,329.63,440,493.88,587.33]);
+ const t=audio.currentTime,note=[293.66,329.63,440,493.88,587.33][floor(music()*5)];
  for(const f of [1,2.01,3.04]){
   const osc=audio.createOscillator(),env=audio.createGain();
   osc.frequency.value=note*f;osc.connect(env);env.connect(soundBus);
   env.gain.setValueAtTime(.00001,t);env.gain.exponentialRampToValueAtTime(.026/(f*f),t+.09);
   env.gain.exponentialRampToValueAtTime(.00001,t+5);osc.start(t);osc.stop(t+5);
  }
- toneTimer=setTimeout(bell,R(4800,14100));
+ toneTimer=setTimeout(bell,mix(4800,14100,music()));
 }
 function syncAudio(){
  audioBtn.setAttribute('aria-pressed',String(opt.sound));
@@ -1541,6 +1563,13 @@ function readingView(){
    g.restore();
  }
  draw();addEventListener('resize',draw);
+ return ()=>{
+   removeEventListener('resize',draw);
+   plate.id='outgoing';
+   if(reduceM.matches||!plate.animate){plate.remove();return}
+   const fade=plate.animate([{opacity:1},{opacity:0}],{duration:720,fill:'forwards'});
+   fade.onfinish=()=>plate.remove();
+ };
 }
 function makeWorld() {
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
@@ -1611,7 +1640,7 @@ vec3 atmosphere(vec3 c,vec3 p){
 const solidVS=`
 attribute vec3 pigment;
 attribute float kind;
-varying vec3 C,N,P;
+varying vec3 C,P;
 varying float K;
 uniform float clock,gust;
 void main(){
@@ -1621,7 +1650,7 @@ void main(){
     float f=sin(1.45*clock+p.x*.97+p.z*.65)+.45*sin(3.3*clock+p.y*3.);
     p.xyz+=gust*vec3(f,.28*cos(2.*clock+p.z),.4*f)*(kind-4.)*.044;
   }
-  N=mat3(modelMatrix)*normal; P=p.xyz;
+  P=p.xyz;
   gl_Position=projectionMatrix*viewMatrix*p;
 }`;
 const lighting=common+`
@@ -1670,25 +1699,32 @@ vec3 paint(vec3 c,vec3 p,vec3 n,float k){
   v+=direct*sh*rim*(.1+.14*max(nl,0.));
   return atmosphere(v,p);
 }`;
-const solid=shader(solidVS,lighting+`
-varying vec3 C,P,N;
+const solidFS=lighting+`
+varying vec3 C,P;
 varying float K;
 void main(){
- vec3 n=normalize(N);
- if(!gl_FrontFacing)n=-n;
+ vec3 n=normalize(cross(dFdx(P),dFdy(P)));
  gl_FragColor=vec4(paint(C,P,n,K),1.);
-}`);
+}`;
+const solid=shader(solidVS,solidFS);
 
-// Unindexed facets keep the ridge highlights crisp. All coordinates are in metres.
+// Share vertices within each facet. Screen derivatives give each face a crisp
+// normal even when its vertices move in the wind. All coordinates are in metres.
 class Batch {
   constructor(){this.clear()}
-  clear(){this.xyz=[];this.col=[];this.kind=[]}
+  clear(){this.xyz=[];this.col=[];this.kind=[];this.index=[]}
   tri(a,b,c,p,k=0){
-    this.xyz.push(...a,...b,...c);
-    const q=rgb(p);
-    this.col.push(...q,...q,...q);this.kind.push(k,k,k);
+    const i=this.kind.length,q=rgb(p);
+    this.xyz.push(a[0],a[1],a[2],b[0],b[1],b[2],c[0],c[1],c[2]);
+    this.col.push(q[0],q[1],q[2],q[0],q[1],q[2],q[0],q[1],q[2]);
+    this.kind.push(k,k,k);this.index.push(i,i+1,i+2);
   }
-  quad(a,b,c,d,p,k=0){this.tri(a,b,c,p,k);this.tri(a,c,d,p,k)}
+  quad(a,b,c,d,p,k=0){
+    const i=this.kind.length,q=rgb(p);
+    this.xyz.push(a[0],a[1],a[2],b[0],b[1],b[2],c[0],c[1],c[2],d[0],d[1],d[2]);
+    this.col.push(q[0],q[1],q[2],q[0],q[1],q[2],q[0],q[1],q[2],q[0],q[1],q[2]);
+    this.kind.push(k,k,k,k);this.index.push(i,i+1,i+2,i,i+2,i+3);
+  }
   box(x,y,z,w,h,d,c,k=0,angle=0) {
     const u=cos(angle),v=sin(angle);
     const A=(a,b,t)=>[x+.5*(a*w*u+t*d*v),y+.5*b*h,z+.5*(t*d*u-a*w*v)];
@@ -1723,7 +1759,9 @@ class Batch {
       }
       if(prev)for(let i=0;i<n;i++){
         const a=(i+1)%n;
-        this.quad(prev[a],prev[i],loop[i],loop[a],c,k);
+        if(j===1)this.tri(prev[a],loop[i],loop[a],c,k);
+        else if(j===m)this.tri(prev[a],prev[i],loop[i],c,k);
+        else this.quad(prev[a],prev[i],loop[i],loop[a],c,k);
       }
       prev=loop;
     }
@@ -1732,7 +1770,7 @@ class Batch {
     if(!this.xyz.length)return;
     const g=new T.BufferGeometry();
     attr(g,'position',this.xyz,3);attr(g,'pigment',this.col,3);attr(g,'kind',this.kind,1);
-    g.computeVertexNormals();
+    g.setIndex(this.index);
     this.clear();return mesh(parent,g,material);
   }
 }
@@ -1872,15 +1910,15 @@ void main(){
  attr(geo,'position',positions,3);attr(geo,'offset',offsets,4);attr(geo,'uv',coords,2);
  const sea=mesh(air,geo,cloudMat);sea.renderOrder=-10;sea.frustumCulled=false;
 }
-const ticks=[], lanterns=[], lamps=[];
+const ticks=[],lamps=[],pendants=new Batch(),mounts=[],swings=[];
 const cinnabar=0xbb3520, red=0x84221b, beam=0x512524, gold=0xe99b42, coal=0x202436, tile=0x2c4450,stone=0x827e75;
-function lightAt(x,y,z,r,color=0xff892d,strength=.85,parent=moving) {
- lamps.push({x,y,z,r,color,strength,parent});
+function lightAt(x,y,z,r,color=0xff892d,strength=.85,swing=null) {
+ lamps.push([x,y,z,r,color,strength,swing]);
 }
 function lantern(x,y,z,size=1,drop=.26){
- const pivot=new T.Group();pivot.position.set(x,y,z);moving.add(pivot);
+ const start=pendants.kind.length;
  const d=-drop/size;
- const L=new Batch();
+ const L=pendants;
  L.post(0,d,0,.014,-d,coal,0,5);
  L.post(0,d-.04,0,.112,.06,coal);
  L.ell(0,d-.205,0,.153,.208,.153,0xff9b34,3,10,6);
@@ -1892,17 +1930,24 @@ function lantern(x,y,z,size=1,drop=.26){
  L.post(0,d-.43,0,.087,.054,coal);
  L.post(0,d-.54,0,.015,.11,cinnabar);
  L.rod([0,d-.54,0],[0,d-.68,0],.02,.048,cinnabar,1,6);
- L.bake(pivot);pivot.scale.setScalar(size);
- lightAt(0,d-.21,0,1.2,0xff7421,.95,pivot);
- lanterns.push({pivot,phase:R(0,TAU),period:R(2,2.56),x});
-}
-ticks.push(t=>{
- for(const {pivot,phase,period,x} of lanterns){
-  const amp=opt.wind*(.56+.44*sin(t*1.25+.42*x));
-  pivot.rotation.z=.022*sin(period*t+phase)+amp*(.14+.26*sin(t*period+x*.26));
-  pivot.rotation.x=amp*.11*sin(t*period*.91+phase);
+ const phase=R(0,TAU),speed=R(2,2.56);
+ for(let i=start;i<L.kind.length;i++){
+   for(let j=0;j<3;j++)L.xyz[i*3+j]=L.xyz[i*3+j]*size+(j===0?x:j===1?y:z);
+   mounts.push(x,y,z);swings.push(phase,speed);
  }
-});
+ lightAt(x,y+(d-.21)*size,z,1.2*size,0xff7421,.95,[y,phase,speed]);
+}
+// Use the same pendulum in the shaded geometry and its soft light sprite.
+const pendulum=`
+vec3 swing(vec3 p,vec3 pivot,vec2 timing,float t,float strength){
+  vec3 v=p-pivot;
+  float amp=strength*(.56+.44*sin(t*1.25+.42*pivot.x));
+  float a=.022*sin(t*timing.y+timing.x)+amp*(.14+.26*sin(t*timing.y+pivot.x*.26));
+  float b=amp*.11*sin(t*timing.y*.91+timing.x);
+  v.xy=mat2(cos(a),sin(a),-sin(a),cos(a))*v.xy;
+  v.yz=mat2(cos(b),sin(b),-sin(b),cos(b))*v.yz;
+  return pivot+v;
+}`;
 
 // The roof surface is built as four swept fans. Both the ridgeline and
 // the rafters have camber, with additional kick at the four hip ends.
@@ -2018,6 +2063,15 @@ function pagoda(x,z) {
  B.bake();
 }
 pagoda(templeX,templeZ);
+
+
+{
+ const lanternVS=pendulum+'attribute vec3 mount;attribute vec2 timing;'+
+    solidVS.replace('vec4(position,1.)','vec4(swing(position,mount,timing,clock,gust),1.)');
+ const lanternMesh=pendants.bake(moving,shader(lanternVS,solidFS));
+ attr(lanternMesh.geometry,'mount',mounts,3);
+ attr(lanternMesh.geometry,'timing',swings,2);
+}
 // Outcrops are constructed from broken concentric rims and hanging basalt columns.
 const moss=0x727930, cliff=0x3d3c4b;
 function rock(x,y,z,r,c=0x666462,h=.75,sides=6){
@@ -2435,9 +2489,9 @@ const fishVS=solidVS.replace('vec4 p=modelMatrix*vec4(position,1.);',`
  local.x+=sin(clock*6.4-8.*local.z+modelMatrix[3].x)*(.012+.127*tail);
  vec4 p=modelMatrix*vec4(local,1.);`);
 const scales=shader(fishVS,lighting+`
- varying vec3 P,C,N;
+ varying vec3 P,C;
  void main(){
-   vec3 n=normalize(N);
+   vec3 n=normalize(cross(dFdx(P),dFdy(P)));
    float c=fb(P.xz*.5+clock*.012);
    gl_FragColor=vec4(C*(.78+.17*abs(n.y)+.25*c),1.);
  }`);
@@ -2573,21 +2627,30 @@ cascade(-48,-10,-23.4,1.29,12,.68,3);
 // Particle materials are generated with smooth analytic coverage.
 function spriteCloud(group,parent,fire=false){
  if(!group.length)return;
- const pos=[],c=[],corner=[],uv=[],amount=[];
- for(const [x,y,z,r,color,power] of group){
+ const pos=[],c=[],corner=[],uv=[],amount=[],swivel=[];
+ for(const [x,y,z,r,color,power,pendant] of group){
   const phase=R(0,TAU);
   for(const [i,j] of [[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]]){
     pos.push(x,y,z);corner.push((i-.5)*r,(j-.5)*r);uv.push(i,j);c.push(...rgb(color));amount.push(power,phase);
+    if(fire)swivel.push(...(pendant||[y,0,0]));
   }
  }
  const g=new T.BufferGeometry();
  for(const [key,a,n] of [['position',pos,3],['tint',c,3],['corner',corner,2],['uv',uv,2],['amount',amount,2]])attr(g,key,a,n);
- const mat=shader(`
+ if(fire)attr(g,'swivel',swivel,3);
+ const mat=shader((fire?pendulum:'')+`
  attribute vec3 tint;attribute vec2 corner,amount;
  varying vec4 C;varying vec2 q;
- uniform float clock,autumn;
+ uniform float clock,autumn,gust;
+ #ifdef LAMP
+ attribute vec3 swivel;
+ #endif
  void main(){
-   q=uv*2.-1.;vec4 p=modelViewMatrix*vec4(position,1.);
+   vec3 point=position;
+   #ifdef LAMP
+    if(swivel.z>0.)point=swing(point,vec3(position.x,swivel.x,position.z),swivel.yz,clock,gust);
+   #endif
+   q=uv*2.-1.;vec4 p=modelViewMatrix*vec4(point,1.);
    float f=sin(clock*1.97+amount.y);
    #ifdef LAMP
     p.z+=.19;p.xy+=corner*length(modelMatrix[0].xyz);
@@ -2611,12 +2674,7 @@ function spriteCloud(group,parent,fire=false){
  const m=mesh(parent,g,mat);m.renderOrder=fire?10:6;
 }
 spriteCloud(sprites,moving);
-const staticLights=[];
-for(const {x,y,z,r,color,strength,parent} of lamps){
- const info=[x,y,z,r,color,strength];
- if(parent===moving)staticLights.push(info);else spriteCloud([info],parent,true);
-}
-spriteCloud(staticLights,moving,true);
+spriteCloud(lamps,moving,true);
 
 // Spray, floating embers and soft pollen. A single buffer repeats each
 // particle on its own ballistic arc without per-frame allocations.
@@ -3055,9 +3113,13 @@ const shadowSize=innerWidth<680?1024:2048;
 const shadows=new T.WebGLRenderTarget(shadowSize,shadowSize);
 shadows.depthTexture=new T.DepthTexture(shadowSize,shadowSize);
 const shadowMat=new T.MeshBasicMaterial({side:T.DoubleSide});
-landscape.traverse(m=>{if(m.isMesh){m.userData.paint=m.material;m.material=shadowMat}});
-renderer.setRenderTarget(shadows);renderer.render(landscape,sunCam);
-landscape.traverse(m=>{if(m.isMesh){m.material=m.userData.paint;delete m.userData.paint}});
+function bakeShadow(){
+ landscape.traverse(m=>{if(m.isMesh){m.userData.paint=m.material;m.material=shadowMat}});
+ renderer.setRenderTarget(shadows);renderer.render(landscape,sunCam);
+ landscape.traverse(m=>{if(m.isMesh){m.material=m.userData.paint;delete m.userData.paint}});
+ renderer.setRenderTarget(null);
+}
+bakeShadow();
 U.shadowTex.value=shadows.depthTexture;
 
 // Sun visibility is integrated along each view ray in screen space. The
@@ -3359,24 +3421,72 @@ function render(t,now,dt,delay){
  for(const fn of ticks)fn(t,dt);
  refreshSky();mirrorPond();post();
 }
-return {render,move,boardView};
+function release(){
+ // Detach Three's disposal callbacks while their old GL names are still
+ // associated with the lost context. CPU-side geometry is reusable.
+ const objects=new Set([shadowMat,shadows,reflectRT,image,backdrop,lights,interim,soft,scattering]);
+ for(const root of [scene,threshold,H,Y,sunbeams,finish])root.traverse(m=>{
+   if(!m.geometry)return;
+   objects.add(m.geometry);objects.add(m.material);
+   for(const u of Object.values(m.material.uniforms||{})){
+     if(u.value?.isTexture&&!u.value.isRenderTargetTexture)objects.add(u.value);
+   }
+ });
+ for(const obj of objects)obj.dispose();
 }
-let world=null;
-if(renderer){
- try{world=makeWorld()}
- catch(err){
-   console.warn('Reading view enabled.',err);
-   renderer.dispose();renderer=null;document.documentElement.classList.add('no-gl');
+function restore(){
+ resize();bakeShadow();water.uniforms.hasMirror.value=0;
+}
+return {render,move,boardView,release,restore};
+}
+let world=null,clock=0,last=0,closeReading;
+const rootPage=document.documentElement;
+function painting(preview=false){
+ if(!closeReading)closeReading=readingView();
+ rootPage.classList.add('no-gl',preview?'preview':'ready');
+ $('#ui').inert=false;
+}
+function enterScene(model){
+ world=model;
+ lab?.changeView();
+ world.move(defaultScene(),true);
+ rootPage.classList.remove('no-gl');
+ dirty=true;
+}
+async function initialize(){
+ const slow=setTimeout(()=>painting(true),850);
+ try{
+  T=await threeReady;
+  renderer=new T.WebGLRenderer({canvas,alpha:false,antialias:false,powerPreference:'high-performance',stencil:false});
+  const model=makeWorld();
+  enterScene(model);
+  canvas.addEventListener('webglcontextlost',e=>{
+    e.preventDefault();world=null;model.release();closePop();
+    if(document.body.classList.contains('clean'))clean(false);
+    painting();lab?.changeView();
+  });
+  canvas.addEventListener('webglcontextrestored',()=>{
+    model.restore();enterScene(model);
+  });
+ }catch(error){
+  console.warn('3D scene unavailable. Using the reading view.',error);
+  renderer?.dispose();renderer=world=null;painting();lab?.changeView();
+ }finally{
+  clearTimeout(slow);
+  requestAnimationFrame(loop);
  }
 }
-if(!world)readingView();
-let clock=0,last=0;
 function loop(now){
  const delay=now-last,dt=mn(.085,delay*.001);last=now;
  if(opt.motion)clock+=dt;
  if(playing)windBus.gain.setTargetAtTime(.053+opt.wind*(.13+.043*sin(clock*.53)),audio.currentTime,.12);
- world?.render(clock,now,dt,delay);
- if(!document.documentElement.classList.contains('ready'))document.documentElement.classList.add('ready');
+ if(world){
+   world.render(clock,now,dt,delay);
+   if(closeReading){closeReading();closeReading=null}
+   if(!rootPage.classList.contains('ready')){
+     rootPage.classList.add('ready');rootPage.classList.remove('preview');$('#ui').inert=false;
+   }
+ }
  requestAnimationFrame(loop);
 }
 // A lightweight top-down board keeps the same experiment usable without WebGL.
@@ -3469,7 +3579,8 @@ function openLab(){
  lab.enter();
 }
 function buildLab(){
- const sim=makeSimulator(seeded),garden=world?.boardView()||flatGarden();
+ const sim=makeSimulator(seeded);
+ let garden=world?.boardView()||flatGarden();
  const cfg={task:'navigation',seed:42,difficulty:1,density:19,budget:60,radius:2};
  let agent='astar',rate=3,episode,choose,tape=[],recording=null,replaying=false,interval=null;
  let total=0,wins=0,worker=null,batchToken=0,history=[],batchResults=null;
@@ -3649,7 +3760,14 @@ function buildLab(){
    }else reset();
  }
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&route==='playground')pause()});
- return {enter,leave(){pause();stopBatch();garden.root.visible=false;$('#story').classList.remove('expanded')},get active(){return !paused()}};
+ function changeView(){
+   garden.root.visible=false;
+   $('#flat')?.remove();
+   garden=world?.boardView()||flatGarden();
+   garden.root.visible=route==='playground';
+   if(episode&&route==='playground')garden.update(episode.render(),true,rate);
+ }
+ return {enter,changeView,leave(){pause();stopBatch();garden.root.visible=false;$('#story').classList.remove('expanded')},get active(){return !paused()}};
 }
 function navigate(initial=false){
  const previous=route,story=$('#story');
@@ -3692,7 +3810,8 @@ document.addEventListener('click',e=>{
  const link=e.target.closest('a[href^="#"]');
  if(link&&link.hash===location.hash){e.preventDefault();navigate()}
 });
-navigate(true);startAudio();requestAnimationFrame(loop);
+$('#ui').inert=true;
+navigate(true);startAudio();initialize();
 </script>
 </body>
 </html>
