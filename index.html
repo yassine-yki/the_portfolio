@@ -64,7 +64,8 @@ button:active:not(:disabled){transform:scale(.96)}
 .wave i:nth-child(4){height:10px;animation-delay:-.66s}
 .wave i:nth-child(5){height:5px;animation-delay:-.14s}
 @keyframes wave{from{transform:scaleY(.35)}to{transform:scaleY(1.35)}}
-[aria-pressed=true] .wave i{animation-name:wave;animation-duration:.64s;animation-iteration-count:infinite;animation-direction:alternate;color:var(--gold)}
+[aria-pressed=true] .wave i{color:var(--gold)}
+.playing .wave i{animation-name:wave;animation-duration:.64s;animation-iteration-count:infinite;animation-direction:alternate}
 #hero{position:absolute;left:clamp(38px,7.05vw,150px);top:50%;transform:translateY(-48%);text-shadow:0 2px 19px #11162670;pointer-events:none}
 #hero>*,#actions{animation:enter 1s cubic-bezier(.2,.65,.32,1) both}
 #hero h1{font-size:clamp(58px,6.12vw,130px);line-height:1.07;letter-spacing:-.039em;color:#fff9ed}
@@ -425,7 +426,7 @@ body:not(.clean)[data-route=home].close-view #veil{background:linear-gradient(90
  <header id="bar">
   <a class="brand" href="#home" aria-label="Autumn Sanctuary, home"><svg class="crest" aria-hidden="true"><use href="#glyph-maple"/></svg>Autumn Sanctuary</a>
   <div class="row" id="actions">
-   <button id="audioBtn" class="glass" aria-label="Ambient sound" aria-pressed="false" title="Ambient sound">
+   <button id="audioBtn" class="glass" aria-label="Ambient sound" aria-pressed="true" title="Mute ambient sound">
     <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
    </button>
    <button id="settingsBtn" class="glass" aria-label="Scene controls" title="Scene controls" aria-expanded="false" aria-controls="settings"><svg aria-hidden="true"><use href="#glyph-sliders"/></svg></button>
@@ -489,7 +490,8 @@ function seeded(seed) {
 let rand=seeded(15196);
 const R=(a=0,b=1)=>mix(a,b,rand()), pick=a=>a[floor(rand()*a.length)];
 const reduceM=matchMedia('(prefers-reduced-motion: reduce)');
-const opt={sunset:.72,wind:.46,bloom:.6, motion:!reduceM.matches, sound:false};
+const sceneDefaults={sunset:.72,wind:.46,bloom:.6,motion:true};
+const opt={...sceneDefaults,sound:true};
 const canvas=$('#view');
 let T,renderer;
 try {
@@ -545,7 +547,7 @@ $('#ranges').oninput=e=>{
 updateSceneControls();
 $('#motionBtn').onclick=()=>{opt.motion=!opt.motion;motionLabel();dirty=true};
 $('#resetBtn').onclick=()=>{
- Object.assign(opt,{wind:.46,sunset:.72,bloom:.6,motion:!reduceM.matches});updateSceneControls();
+ Object.assign(opt,sceneDefaults);updateSceneControls();
  if(route==='home'){preset=0;updatePreset()}
  world?.move(defaultScene());
  dirty=true;
@@ -631,10 +633,11 @@ addEventListener('keydown',e=>{
  }
 });
 
-// Optional synthesized water, filtered wind and a sparse pentatonic bell.
-let audio=null,soundBus,windBus,toneTimer;
+// Synthesized water, filtered wind and a sparse pentatonic bell.
+const audioBtn=$('#audioBtn');
+let audio=null,soundBus,windBus,toneTimer,playing=false;
 function soundscape(){
- const ctx=audio=new AudioContext();
+ const ctx=audio=new (window.AudioContext||window.webkitAudioContext)();
  soundBus=ctx.createGain();soundBus.gain.value=0;soundBus.connect(ctx.destination);
  const buffer=ctx.createBuffer(1,ctx.sampleRate*3,ctx.sampleRate),data=buffer.getChannelData(0);
  const gen=seeded(903);
@@ -650,7 +653,7 @@ function soundscape(){
  windBus=layer('lowpass',350,.9,.06);
 }
 function bell(){
- if(!opt.sound||document.hidden)return;
+ if(!playing)return;
  const t=audio.currentTime,note=pick([293.66,329.63,440,493.88,587.33]);
  for(const f of [1,2.01,3.04]){
   const osc=audio.createOscillator(),env=audio.createGain();
@@ -661,22 +664,38 @@ function bell(){
  toneTimer=setTimeout(bell,R(4800,14100));
 }
 function syncAudio(){
- if(!audio)return;
+ audioBtn.setAttribute('aria-pressed',String(opt.sound));
+ audioBtn.title=opt.sound?'Mute ambient sound':'Enable ambient sound';
+ const play=opt.sound&&!document.hidden&&audio.state==='running';
+ if(playing===play)return;
+ playing=play;
+ audioBtn.classList.toggle('playing',play);
  clearTimeout(toneTimer);
- const play=opt.sound&&!document.hidden;
  soundBus.gain.setTargetAtTime(play?.78:0,audio.currentTime,.24);
  if(play)bell();
 }
-$('#audioBtn').onclick=async()=>{
- try{
-  if(!audio)soundscape();
-  await audio.resume();opt.sound=!opt.sound;
-  $('#audioBtn').setAttribute('aria-pressed',String(opt.sound));syncAudio();
- }catch{
-  $('#audioBtn').title='Audio unavailable in this browser';$('#audioBtn').disabled=true;
+function resumeAudio(event){
+ // A blocked resume can stay pending until a gesture. Never make mute wait for it.
+ if(!opt.sound||document.hidden||audioBtn.contains(event?.target??null))return;
+ if(audio.state==='suspended'||audio.state==='interrupted'){
+   audio.resume().catch(()=>{}); // Retry on the next interaction.
  }
-};
-document.addEventListener('visibilitychange',syncAudio);
+}
+function startAudio(){
+ try{soundscape()}catch{
+   opt.sound=false;
+   audioBtn.setAttribute('aria-pressed','false');
+   audioBtn.title='Audio unavailable in this browser';audioBtn.disabled=true;
+   return;
+ }
+ audio.onstatechange=syncAudio;
+ audioBtn.onclick=()=>{opt.sound=!opt.sound;syncAudio();resumeAudio()};
+ for(const name of ['pointerdown','touchend','keydown','click']){
+   document.addEventListener(name,resumeAudio,{capture:true,passive:true});
+ }
+ document.addEventListener('visibilitychange',()=>{syncAudio();resumeAudio()});
+ syncAudio();resumeAudio();
+}
 // Editable profile and portfolio content. Empty optional destinations stay hidden.
 const profile={
  name:'Yassine Amzil',email:'amzil.yassinesm@gmail.com',
@@ -3064,7 +3083,7 @@ let clock=0,last=0;
 function loop(now){
  const delay=now-last,dt=mn(.085,delay*.001);last=now;
  if(opt.motion)clock+=dt;
- if(audio&&opt.sound)windBus.gain.setTargetAtTime(.053+opt.wind*(.13+.043*sin(clock*.53)),audio.currentTime,.12);
+ if(playing)windBus.gain.setTargetAtTime(.053+opt.wind*(.13+.043*sin(clock*.53)),audio.currentTime,.12);
  world?.render(clock,now,dt,delay);
  if(!document.documentElement.classList.contains('ready'))document.documentElement.classList.add('ready');
  requestAnimationFrame(loop);
@@ -3374,7 +3393,7 @@ document.addEventListener('click',e=>{
  const link=e.target.closest('a[href^="#"]');
  if(link&&link.hash===location.hash){e.preventDefault();navigate()}
 });
-navigate(true);requestAnimationFrame(loop);
+navigate(true);startAudio();requestAnimationFrame(loop);
 </script>
 </body>
 </html>
