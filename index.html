@@ -377,6 +377,17 @@ body:not(.clean)[data-route=home].close-view #veil{background:linear-gradient(90
 @media(orientation:portrait){
  body:not(.clean)[data-route=home].close-view #veil{background:linear-gradient(#0a152969,transparent 19%,transparent 35%,#101d32ae 51%,#0d1b2cf0 72%,#0d1b29e3)}
 }
+
+
+#print{position:fixed;inset:0;pointer-events:none;width:100%;height:100%}
+.no-gl [data-route=playground] #story{left:var(--margin);translate:none}
+.no-gl [data-route=playground] #print{opacity:.25}
+.no-gl #story{background:#141e28f5}
+@media(orientation:portrait){
+ .no-gl [data-route=playground] #story{top:55%;left:2.5%;width:95%}
+ .no-gl [data-route=playground] #story.expanded{top:78px}
+ .no-gl [data-route=playground] #flat{max-width:92vw}
+}
 </style>
 </head>
 <body>
@@ -482,7 +493,12 @@ const opt={sunset:.72,wind:.46,bloom:.6, motion:!reduceM.matches, sound:false};
 const canvas=$('#view');
 let T,renderer;
 try {
-  T=await import('https://cdn.jsdelivr.net/npm/three@0.174.0/build/three.module.min.js');
+  // A second CDN mirrors the same pinned Three.js distribution.
+  const loadThree=origin=>Promise.race([
+    import(origin+'/three@0.174.0/build/three.module.min.js'),
+    new Promise((_,reject)=>setTimeout(()=>reject(new Error('CDN timeout')),6000))
+  ]);
+  T=await loadThree('https://cdn.jsdelivr.net/npm').catch(()=>loadThree('https://unpkg.com'));
   renderer=new T.WebGLRenderer({canvas,alpha:false,antialias:false,powerPreference:'high-performance',stencil:false});
 } catch(error) {
   document.documentElement.classList.add('no-gl','ready');
@@ -530,7 +546,8 @@ updateSceneControls();
 $('#motionBtn').onclick=()=>{opt.motion=!opt.motion;motionLabel();dirty=true};
 $('#resetBtn').onclick=()=>{
  Object.assign(opt,{wind:.46,sunset:.72,bloom:.6,motion:!reduceM.matches});updateSceneControls();
- if(route==='home')showPreset(0);else world?.move(defaultScene());
+ if(route==='home'){preset=0;updatePreset()}
+ world?.move(defaultScene());
  dirty=true;
 };
 let pop=null,opener=null;
@@ -1090,6 +1107,141 @@ function makeSimulator(seeded){
  }
  return {Environment,policy,Evaluator,generate,solve};
 }
+// A procedural ink-and-wash plate for browsers without WebGL or network
+// access. The portfolio and the algorithmic simulation remain functional.
+function readingView(){
+ const plate=document.createElement('canvas'),g=plate.getContext('2d',{willReadFrequently:true});
+ if(!g)return;
+ plate.id='print';canvas.after(plate);
+ function draw(){
+   const W=innerWidth,H=innerHeight,scale=mn(1.6,devicePixelRatio,1800/W);
+   plate.width=W*scale;plate.height=H*scale;
+   g.scale(scale,scale);
+   const random=seeded(7515),r=(l,h)=>l+random()*(h-l),choose=a=>a[floor(random()*a.length)];
+   function fill(c,x,y,w,h){g.fillStyle=c;g.fillRect(x,y,w,h)}
+   function ellipse(c,x,y,w,h){
+     g.beginPath();g.ellipse(x,y,w,h,0,0,TAU);g.fillStyle=c;g.fill();
+   }
+   function path(c,points,line=0){
+     g.beginPath();
+     for(const p of points)p.length===2?g.lineTo(...p):g.quadraticCurveTo(...p);
+     if(line){g.strokeStyle=c;g.lineWidth=line;g.stroke()}
+     else{g.fillStyle=c;g.fill()}
+   }
+   function wash(x,y,size,c){
+     const f=g.createRadialGradient(x,y,0,x,y,size);
+     f.addColorStop(0,c);f.addColorStop(1,c.slice(0,7)+'00');
+     fill(f,x-size,y-size,2*size,2*size);
+   }
+   const mobile=portrait(),cx=W*(mobile?.5:.665),cy=H*(mobile?.393:.634);
+   const k=mn(W/(mobile?694:1120),H/(mobile?1510:834));
+   const grad=g.createLinearGradient(0,0,0,H);
+   for(const [t,c] of [[0,'#2a304a'],[.16,'#c26463'],[.38,'#ffd89c'],[.53,'#fad3b1'],[.79,'#686789'],[1,'#0e213c']])grad.addColorStop(t,c);
+   fill(grad,0,0,W,H);
+   const sx=cx-k*169,sy=cy-k*306;
+   wash(sx,sy,285*k,'#ffd28af7');wash(sx,sy,99*k,'#fffbaeee');
+   ellipse('#fff8de',sx,sy,33*k,33*k);
+   for(let j=0;j<4;j++){
+     const row=[[0,H*.83]];
+     for(let x=0;x<=W+5;x+=2){
+       const t=x/k*.0097;
+       row.push([x,cy+k*(-204+48*j+62*sin(t+1.7*j)+32*sin(t*2.32+j)+7*sin(t*5+j)+r(-3,3))]);
+     }
+     row.push([W,H*.83]);
+     path(['#b25e6263','#8e495879','#423a567c','#27374aa1'][j],row);
+     for(let i=0;i<215;i++){
+       g.save();g.translate(r(-.1,1.1)*W,cy+k*r(-192+j*52,-144+j*57));g.scale(1,.28);
+       wash(0,0,r(60,210)*k,choose(['#ffcf9741','#ffd7b339','#ffd2bb36']));g.restore();
+     }
+   }
+   for(let i=0;i<1600;i++){
+     const x=r(0,W),y=r(cy-k*68,H);
+     g.save();g.translate(x,y);g.scale(1,.53);
+     wash(0,0,r(26,114)*k,y>cy+k*80?'#6e779742':'#ffe1cc4d');g.restore();
+   }
+   g.save();g.translate(cx,cy);g.scale(k,k);
+   const ink='#192635',red='#b03921',gold='#f6ad57';
+   function tree(x,y,h,palette,lean){
+     function branch(X,Y,len,angle,n){
+       const u=X+len*cos(angle),v=Y+len*sin(angle);
+       path('#402126',[[X,Y],[u,v]],.11*len);
+       if(n>0){
+         branch(u,v,len*.763,angle+r(.19,.91),n-1);
+         branch(u,v,len*.74,angle-r(.24,.94),n-1);
+       }else{
+         for(let i=0;i<132;i++){
+           const a=r(0,TAU),w=sqrt(random())*h*.145;
+           ellipse(choose(palette),u+w*cos(a),v+w*.62*sin(a),r(.52,4.61),r(.8,3.4));
+         }
+       }
+     }
+     branch(x,y,h*.38,-PI/2+lean,5);
+   }
+   function land(x,y,s){
+     g.save();g.translate(x,y);g.scale(s,s);
+     path('#273443',[[-195,0],[170,0],[106,151],[4,226],[-109,131]]);
+     for(let j=0;j<46;j++){
+       const x=r(-190,179),w=r(8,39),h=(240-abs(x))*r(.58,1.23);
+       path(choose(['#283648','#2c3643','#1c2c38','#373345']),[[x-w,0],[x+w,1],[x*.76+9,h*.78],[x*.76-4,h],[x*.75-w,h*.58]]);
+       for(let q=0;q<16;q++)ellipse(choose(['#575731','#60702c','#858038','#243d35']),x+r(-17,17),r(-14,11),r(3,17),r(3,9));
+     }
+     for(let i=0;i<87;i++){
+       const a=r(-31,16),h=r(130,301);
+       const white=g.createLinearGradient(a,0,a,h);white.addColorStop(0,choose(['#b8f4ed','#c7fbff','#71c9d5']));white.addColorStop(1,'#65bee700');
+       path(white,[[a,0],[a-12,11,a-12,h]],r(.4,2.34));
+     }
+     wash(-13,190,102,'#b1e0f785');g.restore();
+   }
+   const orange=['#c23c12','#ed5d16','#ff981c','#b4331b','#fa7932'];
+   land(-302,-103,.237);tree(-300,-102,44,orange,-.32);
+   land(282,9,.41);land(-17,0,.974);
+   for(let i=0;i<6;i++)path(i%2?red:ink,[[124,-6-i*5],[209,-74-i*5,279,3-i*5]],4.3);
+   for(let j=0;j<10;j++){
+     const f=j/9,x=mix(125,278,f),y=2-38*sin(PI*f);
+     fill(red,x,y-32,4,35);ellipse(gold,x+2,y-32,2.8,3);
+   }
+   for(const i of [251,305])fill(red,i,-81,8,85);
+   fill(red,238,-64,90,5);fill(red,230,-83,104,7);path(ink,[[224,-95],[282,-84,340,-95]],8);
+   tree(313,10,146,orange,.13);
+   tree(-140,-9,149,orange,-.21);
+   tree(109,-17,129,['#f5848a','#ed7785','#ffd0bc','#ff9c9d'],.13);
+   fill(ink,-83,-28,166,15);fill('#6e5050',-90,-15,180,9);
+   for(let i=0;i<5;i++){
+     const w=110-10*i,y=-30-i*66;
+     fill('#431e23',-w*.58,y-47,w*1.16,48);
+     for(let j=-6;j<6;j++){
+       const x=w*j/11;
+       fill(choose(['#ffbf51','#ff9931','#ffd97a']),x,y-41,w/11-2,31);
+       fill('#803422',x,y-26,w/11,1.5);
+       if(j%3===0)fill(red,x-3,y-47,5,46);
+     }
+     for(const o of [-1,1]){
+       const x=o*w*.84;
+       path(ink,[[x,y-54],[x,y-30]],1);
+       wash(x,y-33,23,'#ff7025b2');ellipse('#ffb53e',x,y-32,4,7);
+     }
+     fill(red,-.75*w,y-7,1.5*w,3);
+     for(let j=-7;j<=7;j++)fill(red,w*j/10,y-16,2.9,14);
+     fill('#e16734',-.74*w,y-16,1.48*w,2);
+     const ridge=i===4?60:37;
+     path(ink,[[-w,y-65],[-w*.53,y-49,0,y-ridge-55],[w*.53,y-49,w,y-65],[w*.76,y-43,0,y-44],[-w*.76,y-43,-w,y-65]]);
+     for(let j=-30;j<=30;j++){
+       const t=j/30;
+       path('#66727d',[[w*t*.17,y-ridge-45],[w*t*.59,y-48,w*t,y-53-12*t*t*t*t]],.5);
+     }
+     path(gold,[[-w,y-65],[-w*.68,y-40,0,y-45],[w*.68,y-40,w,y-65]],1.5);
+   }
+   fill(ink,-2,-455,4,57);
+   for(let j=0;j<9;j++)ellipse('#553733',0,-409-4*j,9-j*.57,1.4);
+   ellipse(gold,0,-454,3,5);
+   for(let i=0;i<146;i++){
+     const x=r(-620,510),y=r(-420,328);
+     ellipse(choose(orange),x,y,r(.51,2.42),r(.4,1.16));
+   }
+   g.restore();
+ }
+ draw();addEventListener('resize',draw);
+}
 function makeWorld() {
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
 const scene=new T.Scene(), camera=new T.PerspectiveCamera(34,1,.12,450);
@@ -1115,17 +1267,17 @@ const screenVS=`varying vec2 tex;void main(){tex=uv;gl_Position=vec4(position.xy
 // A tileable band-limited noise atlas. Separate octaves are used for marble, water and sky.
 const S=256, pixels=new Uint8Array(S*S*4);
 for(let i=0;i<S*S;i++)pixels[i*4]=floor(rand()*256);
-function noise(x,y,channel=0) {
+function noise(x,y,channel=0,mask=255) {
   const i=floor(x),j=floor(y),dx=ease(x-i),dy=ease(y-j);
-  const sample=(a,b)=>pixels[(((b&255)*S+(a&255))<<2)+channel];
+  const sample=(a,b)=>pixels[(((b&mask)*S+(a&mask))<<2)+channel];
   return mix(mix(sample(i,j),sample(i+1,j),dx),mix(sample(i,j+1),sample(i+1,j+1),dx),dy)/255;
 }
 for(let y=0;y<S;y++)for(let x=0;x<S;x++){
   const i=(x+y*S)*4;
   let n=0;
-  for(let d=32;d>=1;d/=2)n=n*.999+noise(x/d,y/d)*pow(d/32,.8);
+  for(let d=32;d>=1;d/=2)n+=noise(x/d,y/d,0,S/d-1)*pow(d/32,.8);
   pixels[i+1]=clamp(n*114,0,255);
-  pixels[i+2]=255*noise(x/8,y/8);
+  pixels[i+2]=255*noise(x/8,y/8,0,31);
   pixels[i+3]=floor(rand()*256);
 }
 function dataMap(bytes,w,h,repeat=false) {
@@ -1230,7 +1382,7 @@ void main(){
 // Unindexed facets keep the ridge highlights crisp. All coordinates are in metres.
 class Batch {
   constructor(){this.clear()}
-  clear(){this.xyz=[];this.col=[];this.kind=[];this.norm=[]}
+  clear(){this.xyz=[];this.col=[];this.kind=[]}
   tri(a,b,c,p,k=0){
     this.xyz.push(...a,...b,...c);
     const q=rgb(p);
@@ -1707,7 +1859,7 @@ B.bake();
 // No image assets: the brush marks and outlines are synthesized from a seed.
 function paintMap(w,h,fn){
  const c=document.createElement('canvas');c.width=w;c.height=h;
- const ctx=c.getContext('2d');fn(ctx,w,h);
+ const ctx=c.getContext('2d',{willReadFrequently:true});fn(ctx,w,h);
  return new T.CanvasTexture(c);
 }
 function maplePath(g,r) {
@@ -2044,7 +2196,7 @@ const sand=shader(`
  void main(){
    float p=length(v-vec2(-.27,.06)),q=length(v-vec2(.47,-.2));
    float d=min(p,q);
-   float h=mix(v.y+.067*sin(v.x*6.),d,smoothstep(.6,.25,d));
+   float h=mix(v.y+.067*sin(v.x*6.),d,(1.-smoothstep(.25,.6,d)));
    float line=sin(144.*h);
    vec3 sand=vec3(.83,.688,.493)*(.87+.055*line+.17*texture2D(grainTex,v*2.).r);
    gl_FragColor=vec4(sand*smoothstep(.08,.35,d)*.62+sand*.38,1.);
@@ -2320,8 +2472,8 @@ for(const isPink of [false,true]){
   b.bake(bird);
   const wings=[];
   for(const a of [-1,1]){
-    b.tri([0,0,0],[l*.21,.024,0],[-l*.16,l*.37,l*a*.66],0x30323b,7);
-    b.tri([l*.21,.02,0],[-l*.16,l*.37,l*a*.66],[l*.56,l*.54,l*1.26*a],0x30323b,7);
+    b.tri([0,0,0],[l*.21,.024,0],[-l*.16,l*.37,l*a*.66],0x161928,7);
+    b.tri([l*.21,.02,0],[-l*.16,l*.37,l*a*.66],[l*.56,l*.54,l*1.26*a],0x161928,7);
     const wing=b.bake(bird);wings.push(wing);
   }
   const k=j*1.76,alt=R(-.62,.62);
@@ -2329,7 +2481,7 @@ for(const isPink of [false,true]){
     const az=-.794-.156*sin(t*.079)+.014*j;
     const a=sin(t*3.84+k)*.57;
     bird.position.set(71*sin(az),9.05+abs(j-4)*.64+alt+.46*sin(t*.37+k),-71*cos(az));
-    bird.rotation.y=.62;bird.rotation.z=.064*cos(t+k);
+    bird.rotation.y=-.74;bird.rotation.z=.064*cos(t+k);bird.rotation.x=-.24;
     wings[0].rotation.x=a;wings[1].rotation.x=-a;
   });
  }
@@ -2664,7 +2816,10 @@ void main(){
  }
  float occlusion=texture2D(source,tex).a;
  float broad=.49*total*exp(-r*2.1);
- float angular=total*shaft*(.15+1.25*smoothstep(.0,.26,ray.y))*(1.-.69*occlusion)*exp(-r*2.);
+ float falloff=smoothstep(.06,.31,ray.y)*(1.-smoothstep(.48,.87,r));
+ float ribbon=texture2D(grainTex,vec2(direction.x*.31+.0004*clock,.58+clock*.00047)).g;
+ float rays=max(0.,ribbon-.31)*(.28+shaft)*falloff;
+ float angular=total*(.48*shaft+rays*3.9)*(.95-.51*occlusion)*exp(-r*1.74);
  float dusk=smoothstep(.0,.044,r);
  gl_FragColor=vec4(vec3(1.,.482,.239)*(broad+angular*dusk)*(.31+.67*autumn),1.);
 }`,{source:uni(soft.texture),grainTex:U.grainTex,resolution:uni(new T.Vector2())});
@@ -2732,7 +2887,7 @@ function resize(){
  const w=innerWidth,h=innerHeight,px=mn(devicePixelRatio,1.85,sqrt(2400000/(w*h)))*factor;
  const W=mx(1,round(w*px)),A=mx(1,round(h*px));
  renderer.setSize(W,A,false);image.setSize(W,A);
- backdrop.setSize(mx(1,round(W*.66)),mx(1,round(A*.66)));lastSky=-10;
+ backdrop.setSize(mx(1,round(W*.76)),mx(1,round(A*.76)));lastSky=-10;
  const q=mx(2,round(W/4)),r=mx(2,round(A/4));
  for(const t of [lights,interim,soft,scattering])t.setSize(q,r);
  H.material.uniforms.stepUV.value.set(1/q,0);
@@ -2742,6 +2897,7 @@ function resize(){
 }
 resize();
 addEventListener('resize',resize);
+
 // Camera rigs: focus xyz, orbit azimuth, elevation, distance and field of view.
 // Lens shifts reserve reading space without distorting the orbit centre.
 const rigs={
@@ -2871,14 +3027,22 @@ function render(t,now,dt,delay){
 }
 return {render,move,boardView};
 }
-const world=renderer?makeWorld():null;
+let world=null;
+if(renderer){
+ try{world=makeWorld()}
+ catch(err){
+   console.warn('Reading view enabled.',err);
+   renderer.dispose();renderer=null;document.documentElement.classList.add('no-gl');
+ }
+}
+if(!world)readingView();
 let clock=0,last=0;
 function loop(now){
  const delay=now-last,dt=mn(.085,delay*.001);last=now;
  if(opt.motion)clock+=dt;
  if(audio&&opt.sound)windBus.gain.setTargetAtTime(.053+opt.wind*(.13+.043*sin(clock*.53)),audio.currentTime,.12);
  world?.render(clock,now,dt,delay);
- document.documentElement.classList.add('ready');
+ if(!document.documentElement.classList.contains('ready'))document.documentElement.classList.add('ready');
  requestAnimationFrame(loop);
 }
 // A lightweight top-down board keeps the same experiment usable without WebGL.
