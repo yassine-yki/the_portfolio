@@ -6,11 +6,11 @@
 <meta name="theme-color" content="#17222b">
 <meta name="author" content="Yassine Amzil">
 <meta property="og:title" content="Yassine Amzil — Autumn Sanctuary">
-<meta property="og:description" content="Explore my software projects, replay a game agent’s decision, and compare five algorithms in a miniature Japanese garden.">
+<meta property="og:description" content="A personal portfolio of software projects and field notes about intelligent systems, agent behavior and evaluation.">
 <meta property="og:type" content="website">
 <link rel="modulepreload" crossorigin href="https://cdn.jsdelivr.net/npm/three@0.174.0/build/three.core.min.js">
 <link rel="modulepreload" crossorigin href="https://cdn.jsdelivr.net/npm/three@0.174.0/build/three.module.min.js">
-<meta name="description" content="Yassine Amzil’s Autumn Sanctuary. Software projects, field notes and a playable garden for testing algorithmic agents.">
+<meta name="description" content="Yassine Amzil’s portfolio. Software engineering projects, experiments with AI agents, and field notes on evaluating intelligent systems.">
 <title>Yassine Amzil — Autumn Sanctuary</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23ac4225'/%3E%3Cpath fill='%23ffefd1' d='M20 4l3 11 9-6-4 11 9-1-12 8 6 4-10-2v8h-2v-8L9 31l6-4-12-8 9 1L8 9l9 6z'/%3E%3C/svg%3E">
 <style>
@@ -108,13 +108,13 @@ button:active:not(:disabled){transform:scale(.96)}
 .small-btn{display:grid;place-items:center;min-width:37px;min-height:37px;flex:none}
 .small-btn:hover,.tag:hover,.reset:hover{background:#fff2}
 .small-btn svg{width:18px;height:18px}
-nav{display:grid;gap:2px;margin:14px -10px -4px}
-nav a{display:flex;align-items:center;gap:16px;color:var(--paper);font:19px var(--serif);padding:10px 13px;border-radius:12px}
-nav a:hover,nav a[aria-current]{background:#ffe4c114;text-decoration:none}
-nav a>svg{color:var(--gold);width:21px;height:21px;stroke-width:1.35}
-nav a>svg:last-child{margin-left:auto;width:16px}
-nav a:last-child{margin-top:9px;background:#eeab5315;color:var(--gold);border:1px solid #e9ae5f54;padding:13px}
-nav a:last-child:hover{background:#eeab5336}
+.pop nav{display:grid;gap:2px;margin:14px -10px -4px}
+.pop nav a{display:flex;align-items:center;gap:16px;color:var(--paper);font:19px var(--serif);padding:10px 13px;border-radius:12px}
+.pop nav a:hover,.pop nav a[aria-current]{background:#ffe4c114;text-decoration:none}
+.pop nav a>svg{color:var(--gold);width:21px;height:21px;stroke-width:1.35}
+.pop nav a>svg:last-child{margin-left:auto;width:16px}
+.pop nav a:last-child{margin-top:9px;background:#eeab5315;color:var(--gold);border:1px solid #e9ae5f54;padding:13px}
+.pop nav a:last-child:hover{background:#eeab5336}
 label.control{display:grid;grid-template-columns:auto 1fr auto;gap:6px 12px;align-items:center;font-size:14px;margin-top:16px}
 .control svg{color:var(--gold);width:17px}
 output{color:var(--gold);font-size:13px;font-variant-numeric:tabular-nums}
@@ -570,6 +570,156 @@ body:not(.clean)[data-route=home].close-view #veil{background:linear-gradient(90
  #settings .settings-actions{margin-top:7px;padding-top:8px}
  #settings #saveScene{margin-top:8px;min-height:38px;padding:7px 12px}
 }
+/* Direct routes into the work, alongside the island map. */
+#primary{display:flex;align-items:center;justify-content:center;gap:clamp(21px,2.3vw,42px);font-size:clamp(14px,1vw,17px)}
+#primary a{display:grid;position:relative;align-items:center;color:#fff9ed;padding:10px 3px;min-height:44px;text-shadow:0 1px 5px #050715,0 1px 15px #19233c77}
+#primary a:after{content:'';position:absolute;bottom:4px;left:3px;right:3px;height:1px;background:var(--gold);transform:scaleX(0);transition:transform .32s ease;transform-origin:left}
+#primary a:is(:hover,:focus-visible,[aria-current]){color:var(--gold);text-decoration:none}
+#primary a:is(:hover,:focus-visible,[aria-current]):after{transform:scaleX(1)}
+.hero-actions{display:flex;align-items:center;gap:clamp(18px,3vw,35px);width:fit-content;margin-top:clamp(27px,4.75vh,59px)}
+#hero>.hero-actions{animation-delay:.15s}
+#hero .hero-actions .pill{margin:0;text-shadow:none}
+.work-link{display:none;align-items:center;gap:6px;min-height:44px;color:var(--paper);font-size:14px;pointer-events:auto}
+.work-link svg{width:14px;color:var(--gold);transition:transform .25s}
+.work-link:hover{color:var(--gold);text-decoration:none}
+.work-link:hover svg{transform:translateX(3px)}
+@media(min-width:941px){
+ #bar:before{content:'';z-index:-1;position:fixed;top:0;left:0;width:100vw;height:calc(max(var(--bar),env(safe-area-inset-top)) + 82px);background:linear-gradient(#0a17287a,#0a172852 54%,transparent);pointer-events:none}
+}
+@media(max-width:940px){
+ #primary{display:none}
+ body:not(.close-view) .work-link{display:flex}
+}
+@media(orientation:portrait){
+ .hero-actions{margin:2.85vh auto 0;gap:clamp(20px,5vw,32px)}
+}
+@media(orientation:portrait) and (max-width:374px){
+ .hero-actions{gap:18px}
+ #hero .hero-actions .pill{gap:14px;padding-inline:18px;font-size:13px}
+ .work-link{font-size:13px}
+}
+@media(orientation:landscape) and (max-height:575px){
+ .hero-actions{margin-top:4vh;gap:15px}
+ .work-link{font-size:12px;gap:3px}
+ #hero .hero-actions .pill{gap:12px}
+}
+@media(orientation:portrait){
+ body:has(#settings:not([hidden])) :is(#landmarks,#secret){visibility:hidden}
+}
+/* Work index. A project can be read before choosing a category. */
+.list-heading,.filter-btn,.selected-filter{display:flex;align-items:center}
+.list-heading{justify-content:space-between;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.scroll .list-heading h2{margin:0;padding:0}
+.filter-btn,.selected-filter{gap:8px;font-size:13px;min-height:35px;padding:4px 12px;border-radius:20px;border:1px solid var(--line)}
+.filter-btn svg,.selected-filter svg{width:15px;height:15px}
+.filter-btn[aria-expanded=true],.filter-btn:hover{background:#ffdda324;border-color:#ffd49287}
+.selected-filter{margin-bottom:12px;color:var(--gold);border-color:#d0966266;background:#ffbf7411}
+.selected-filter:hover{border-color:var(--gold)}
+#gallery .entry{display:grid;grid-template-columns:clamp(50px,5vw,70px) 1fr;gap:15px;padding-block:17px;align-items:start}
+#gallery .featured{padding:17px 15px 18px 9px;background:linear-gradient(125deg,#e490402c,#7a392a1c),#362f344f;margin-bottom:6px}
+#gallery .featured+.entry{border:0}
+#gallery .project-mark{width:100%;height:auto;color:var(--gold);stroke-width:1.4;transition:transform .5s cubic-bezier(.3,.65,.35,1)}
+#gallery a:is(:hover,:focus-visible) .project-mark{transform:rotate(-8deg) scale(1.06)}
+#gallery .meta{display:block;letter-spacing:.102em;font-size:10.5px}
+#gallery h3{gap:10px;margin-top:5px}
+#gallery .study-hint{margin-top:10px}
+#gallery p{line-height:1.52}
+@media(max-width:1050px){
+ #gallery .entry{gap:11px;grid-template-columns:48px 1fr}
+ #gallery .meta{font-size:10px}
+}
+@media(orientation:portrait) and (max-width:540px),(orientation:landscape) and (max-width:910px){
+ .list-heading{gap:8px;margin:4px 0 12px}
+ #gallery .entry{padding-block:13px;gap:10px;grid-template-columns:43px 1fr}
+ #gallery .featured{padding-inline:6px 11px;margin:0}
+ #gallery .meta{font-size:9.5px;letter-spacing:.075em}
+ #gallery h3{font-size:21px;line-height:1.16}
+ #gallery p{font-size:13px}
+ #gallery .study-hint{font-size:12px;margin-top:9px}
+ #gallery h3 svg{height:14px;width:14px}
+}
+@media(max-width:359px),(orientation:landscape) and (max-width:690px){
+ #gallery .entry{grid-template-columns:34px 1fr;gap:7px}
+ #gallery h3{font-size:19px}
+ #gallery .featured{padding-inline:5px 9px}
+ #gallery .meta{letter-spacing:.04em}
+ .filter-btn{padding-inline:10px;min-height:34px}
+ .scroll .list-heading h2{font-size:29px}
+}
+.archive-link{display:flex;gap:17px;align-items:center;color:var(--paper);border-top:1px solid var(--line);padding:21px 0;font:22px/1.2 var(--serif)}
+.archive-link:hover{color:var(--gold);text-decoration:none}
+.archive-link svg{color:var(--gold);width:24px;height:24px}
+.archive-link svg:last-child{margin-left:auto;width:18px;transition:transform .25s}
+.archive-link:hover svg:last-child{transform:translateX(3px)}
+.archive-link small{display:block;font:13px/1.5 var(--sans);color:#f1e6d7ce;margin-top:6px}
+.archive .meta{margin-bottom:15px}
+.archive p,.archive ul{font-size:clamp(16px,1.09vw,19px);line-height:1.73;color:#f3ecdf}
+.archive ul{padding-left:18px;margin-bottom:20px}
+.archive li::marker{color:var(--gold)}
+.archive+.back{margin:27px 0 0}
+.case-heading,.conclusion{display:flex;align-items:center;gap:18px}
+.case-heading{margin:4px 0 16px}
+.case-heading .project-mark{width:clamp(52px,5.4vw,78px);height:auto;color:var(--gold)}
+.case-heading h2{font-size:clamp(30px,2.7vw,38px);margin:6px 0 0;padding:0}
+.case .source{margin:11px 0 0;border-bottom:1px solid var(--line);padding-bottom:15px}
+.case .meta{margin:0}
+.conclusion{margin:28px 0 10px;flex-wrap:wrap}
+.conclusion .pill{margin:0}
+.conclusion .inline{gap:5px;font-size:14px;padding-block:10px}
+.conclusion .inline svg{height:15px;width:15px}
+.conclusion .inline:hover{text-decoration:none}
+@media(orientation:landscape){
+ body:not([data-route=playground]) #story{transition:width .42s cubic-bezier(.2,.7,.3,1)}
+ body:not([data-route=playground]) #story.expanded{width:min(764px,100vw - var(--margin)*2);--pad:clamp(25px,5vw,54px);background:linear-gradient(135deg,#1a242ff5,#20232cec)}
+ body:not([data-route=playground]) #story.expanded .scroll :is(.case>p:not(.meta),.archive>p,.item p,.scroll>p:not(.lead,.questions)){font-size:17px;line-height:1.74}
+ body:not([data-route=playground]) #stretch{display:grid}
+ .no-gl body:not([data-route=playground]) #stretch{display:none}
+ .case>.meta{font-size:11px}
+}
+@media(orientation:portrait) and (max-width:540px){
+ [data-route=projects] #story:not(.expanded):has(#gallery){top:36%}
+ #story:not(.expanded) #gallery .entry:not(.featured) p{display:none}
+ #story:not(.expanded) #gallery .entry:not(.featured) h3{margin-block:3px 0}
+}
+@media(max-width:410px),(orientation:landscape) and (max-width:805px){
+ .case-heading{gap:10px}
+ .case-heading .project-mark{width:46px}
+ .case-heading h2{font-size:26px}
+ .case-heading .meta,.case>.meta{font-size:10px}
+ .case .source{gap:13px}
+ .source a{font-size:13px}
+ .conclusion{gap:10px}
+ .conclusion .inline{font-size:13px}
+}
+@media(orientation:landscape) and (max-height:790px){
+ #gallery .entry{padding-block:14px}
+ #gallery .featured{padding-block:15px}
+ #gallery .entry p{margin-top:4px}
+}
+.flow{margin:20px 0;padding:19px 17px 15px;border:1px solid #ffdc9133;background:linear-gradient(155deg,#13263475,#0b1721aa);border-radius:16px;text-align:center}
+.flow strong{font:20px var(--serif);display:block;color:var(--paper)}
+.flow span{display:block;color:#f5f1e4d2;font-size:13px;line-height:1.42;margin-top:6px;text-wrap:pretty}
+.flow .origin{font-size:15px;display:flex;justify-content:center}
+.flow .origin .path-node{border:1px solid #f0b35c6e;border-radius:12px;min-width:56%;background:#f9ae4e13;padding:10px 13px}
+.flow .origin strong,.flow code{color:var(--gold)}
+.flow .trunks{height:38px;width:100%;color:#f7c377be}
+.branches{display:grid;grid-template-columns:1fr 1fr}
+.branches>div{padding:0 5px 4px}
+.branches>div:last-child code{color:#aedde0}
+.flow code{display:block;font-size:12px;margin-bottom:4px}
+.flow figcaption{border-top:1px solid var(--line);padding-top:13px;margin-top:11px;line-height:1.55;font-size:13px;color:#f2e9ddda;text-align:left}
+.flow .link{display:flex;margin-top:7px;gap:6px;align-items:center;min-height:26px;width:fit-content}
+.flow .link svg{width:14px;height:14px}
+.flow .link:hover{text-decoration:underline}
+@media(max-width:375px),(orientation:landscape) and (max-width:720px){
+ .flow{padding-inline:10px}.flow span{font-size:12px}.flow strong{font-size:18px}
+}
+/* Keep long passages on an even surface without re-blurring a page-sized
+   rectangle on every frame. Small overlays still use the live glass. */
+#story{backdrop-filter:none;-webkit-backdrop-filter:none;
+ background:radial-gradient(ellipse at top right,#b361421d,transparent 57%),linear-gradient(145deg,#162331f9,#1b202bf5)}
+.flow .trunks path{vector-effect:non-scaling-stroke}
+#story .scroll .link:focus-visible,#story .entry:focus-visible{outline-offset:2px}
 </style>
 </head>
 <body>
@@ -624,12 +774,18 @@ body:not(.clean)[data-route=home].close-view #veil{background:linear-gradient(90
 <div id="ui">
  <header id="bar">
   <a class="brand" href="#home" aria-label="Autumn Sanctuary, home"><svg class="crest" aria-hidden="true"><use href="#glyph-maple"/></svg>Autumn Sanctuary</a>
+  <nav id="primary" aria-label="Portfolio sections">
+   <a href="#about">About</a>
+   <a href="#projects">Projects</a>
+   <a href="#notes">Field Notes</a>
+   <a href="#contact">Contact</a>
+  </nav>
   <div class="row" id="actions">
    <button id="audioBtn" class="glass" aria-label="Ambient sound" aria-pressed="true" title="Mute ambient sound">
     <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
    </button>
    <button id="settingsBtn" class="glass" aria-label="Scene controls" title="Scene controls" aria-expanded="false" aria-controls="settings"><svg aria-hidden="true"><use href="#glyph-sliders"/></svg></button>
-   <button id="menuBtn" class="glass menu-btn" aria-expanded="false" aria-controls="menu">Menu <svg aria-hidden="true"><use href="#glyph-bars"/></svg></button>
+   <button id="menuBtn" aria-label="Menu" class="glass menu-btn" aria-expanded="false" aria-controls="menu">Menu <svg aria-hidden="true"><use href="#glyph-bars"/></svg></button>
   </div>
  </header>
  <main>
@@ -637,7 +793,10 @@ body:not(.clean)[data-route=home].close-view #veil{background:linear-gradient(90
    <h1>Yassine Amzil</h1>
    <p class="statement">Building intelligent systems.<br><em>Understanding their limits.</em></p>
    <p class="topics">Software Engineering <b>·</b> AI Applications <b>·</b> Agents <b>·</b> Evals</p>
-   <a href="#explore" class="pill" style="width:fit-content">Enter my world <svg aria-hidden="true"><use href="#glyph-arrow"/></svg></a>
+   <div class="hero-actions">
+    <a href="#explore" class="pill">Enter my world <svg aria-hidden="true"><use href="#glyph-arrow"/></svg></a>
+    <a class="work-link" href="#projects">Projects <svg aria-hidden="true"><use href="#glyph-right"/></svg></a>
+   </div>
   </div>
   <div id="landmarks" hidden></div>
   <div id="explore" class="panel" role="navigation" aria-label="Explore the island" hidden></div>
@@ -823,7 +982,7 @@ document.addEventListener('pointerdown',e=>{
 function clean(enable){
  closePop();document.body.classList.toggle('clean',enable);
  $('#restore').hidden=!enable;$('#ui').inert=enable;
- if(!enable)$('#settingsBtn').focus({preventScroll:true});
+ (enable?$('#restore'):$('#settingsBtn')).focus({preventScroll:true});
 }
 $('#cleanBtn').onclick=()=>clean(true);
 $('#restore').onclick=()=>clean(false);
@@ -839,21 +998,31 @@ function updatePreset(){
  $$('#cameras button[data-preset]').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===preset)));
 }
 function showPreset(i){
- preset=(i+presets.length)%presets.length;updatePreset();closePop();
+ preset=(i+presets.length)%presets.length;updatePreset();closePop(true);
  world?.move(defaultScene());
 }
 $$('[data-preset]').forEach(b=>b.onclick=()=>showPreset(+b.dataset.preset));
 $('#prev').onclick=()=>showPreset(preset-1);$('#next').onclick=()=>showPreset(preset+1);
 updatePreset();
 addEventListener('keydown',e=>{
+ if(pop&&e.key==='Tab'){
+   const targets=Array.from(pop.querySelectorAll('a[href],button:enabled,input:enabled'));
+   const first=targets[0],last=targets.at(-1);
+   if(e.shiftKey&&e.target===first||!e.shiftKey&&e.target===last){
+     e.preventDefault();closePop(true);
+   }
+   return;
+ }
  if(e.key==='Escape'){
    if(pop)closePop(true);
    else if(document.body.classList.contains('clean'))clean(false);
+   else if(route==='projects'&&$('#story .case'))location.hash='projects';
+   else if(route==='notes'&&$('#story .archive'))location.hash='notes';
    else if(route!=='home')location.hash=route==='explore'?'home':'explore';
    return;
  }
  if(e.metaKey||e.ctrlKey||e.altKey||e.target.matches('input,select,textarea'))return;
- if(e.key.toLowerCase()==='h'&&renderer)clean(!document.body.classList.contains('clean'));
+ if(!e.repeat&&e.key.toLowerCase()==='h'&&world)clean(!document.body.classList.contains('clean'));
  if(route==='home'&&!pop){
    if(e.key==='ArrowRight')showPreset(preset+1);
    if(e.key==='ArrowLeft')showPreset(preset-1);
@@ -987,7 +1156,7 @@ const categories=['AI Applications','Agents','Evals & Environments','Software En
 const projects=[
  {
   id:'odc',name:'ODC Champions 2026',repo:'codinggame',tags:[1,2,4],
-  blurb:'How do you test a change in strategy when the opponent moves at the same time?',
+  blurb:'How do you test a strategy when both agents move at once?',
   stack:'Python · C++ · PowerShell',
   sections:[
    ['The problem','Two agents compete for planets. Each assigns five units, chooses whether to spread and then faces attrition. A move that looks good in isolation can disappear as soon as the opponent reinforces.'],
@@ -1007,7 +1176,7 @@ const projects=[
   sections:[
    ['The problem','A host starts a round, players join on phones, and a large display shows the same outcome. Each device needs a different view of the game. All play uses virtual points.'],
    ['Motivation','A shared screen makes a live game easier to follow. It also creates a clear privacy boundary between the leaderboard and a player’s hand.'],
-   ['Architecture','Express serves player, host and display clients. A Socket.IO server owns the game state and broadcasts the public round. Each player receives a private update for their own bets and cards.'],
+   ['Architecture','Express serves player, host and display clients. A Socket.IO server owns the game state and broadcasts the public round. Each player also receives the details of their own bets and cards.'],
    ['Technical decisions','Players send actions. The server checks amounts and available points, draws with crypto.randomInt and calculates outcomes. Host actions are restricted to the local machine or a configured host key.'],
    ['Implementation','The browser animates the roulette wheel on a canvas. Web Audio handles sound. The server can preserve player balances in a local file or Redis while keeping the active round in memory.'],
    ['Failure modes','A process restart can interrupt a game even if player balances survive. Multiple independent servers would need to coordinate the active round before they could safely serve the same table.'],
@@ -1016,7 +1185,7 @@ const projects=[
  },
  {
   id:'quiz',name:'Questions pour un champion',repo:'Questions-pour-un-champion',tags:[3],
-  blurb:'Keeping a live quiz room in sync across WebSocket connections.',
+  blurb:'Keeping one live quiz in sync across servers.',
   stack:'Python · FastAPI · WebSockets · Redis',
   sections:[
    ['The problem','A multiplayer quiz needs everyone in a room to see the same question, answers and game phase, even when players reconnect.'],
@@ -1061,27 +1230,45 @@ function showProjects(page){
  const slug=location.hash.split('/')[1],project=projects.find(o=>o.id===slug);
  if(project){
    const {name,repo,stack,sections,evidence}=project,url=profile.github+'/'+repo;
-   page.innerHTML=`<a class="back" href="#projects">${icon('left')}All projects</a>${heading(name)}<p class="meta">${stack}</p>
+   const next=projects[(projects.indexOf(project)+1)%projects.length];
+   const pager=$('#story .pager');
+   pager.firstElementChild.href='#projects';pager.firstElementChild.innerHTML=icon('left')+'Projects';
+   pager.lastElementChild.href='#projects/'+next.id;
+   pager.lastElementChild.innerHTML='Next project'+icon('right');
+   pager.lastElementChild.title=next.name;
+   pager.lastElementChild.setAttribute('aria-label','Next project, '+next.name);
+   page.innerHTML=`<article class="case">
+   <div class="case-heading">${projectMark(project.id)}<div>
+    <div class="meta">Case study · 0${projects.indexOf(project)+1}</div>
+    ${heading(name)}
+   </div></div>
+   <p class="meta">${stack}</p>
    <div class="source">${external(url,'Source code')}${evidence?external(url+'/'+evidence[1],evidence[0]):''}</div>
-   ${sections.map(([h,p],i)=>`<h3>${h}</h3><p>${p}</p>${project.id==='odc'&&!i?'<section id="turnStudy" aria-label="Interactive turn analysis"></section>':''}`).join('')}
-   ${external(url,'View repository','pill')}`;
+   ${sections.map(([h,p],i)=>`<h3>${h}</h3><p>${p}</p>${project.id!=='odc'&&h==='Architecture'?messageFlow(project):project.id==='odc'&&!i?'<section id="turnStudy" aria-label="Interactive turn analysis"></section>':''}`).join('')}
+   <div class="conclusion">${external(url,'View repository','pill')}<a href="#contact" class="inline">Contact me ${icon('right')}</a></div>
+   </article>`;
    if(project.id==='odc')turnStudy($('#turnStudy'));
    document.title=name+' — Yassine Amzil';
  }else{
-   page.innerHTML=heading('Projects')+'<div id="gallery"></div>';
+   page.innerHTML=listHeading('gallery','Projects');
    filterList($('#gallery'),projects.map(p=>({...p,tags:p.tags.map(i=>categories[i])})),p=>
     `<a class="entry ${p.id==='odc'?'featured':''}" href="#projects/${p.id}">
-      <span class="meta">${p.id==='odc'?'Featured experiment':p.stack}</span>
-      <h3>${p.name} ${icon('arrow')}</h3><p>${p.blurb}</p>
-      ${p.id==='odc'?`<span class="study-hint">${icon('play')}Try a turn from a recorded match</span>`:''}
+      ${projectMark(p.id)}
+      <div class="project-intro">
+       <span class="meta">${p.id==='odc'?'Featured experiment':p.stack}</span>
+       <h3>${p.name} ${icon('arrow')}</h3><p>${p.blurb}</p>
+       ${p.id==='odc'?`<span class="study-hint">${icon('play')}Try a recorded turn</span>`:''}
+      </div>
      </a>`,categories,galleryView?.filter);
+   foldFilters($('#gallery'));
    if(galleryView)page.scrollTop=galleryView.top;
  }
 }
 function showResources(page){
- page.innerHTML=heading('Resources')+'<div id="library"></div>';
+ page.innerHTML=listHeading('library','Resources');
  const items=resources.map(([title,category,url,desc])=>({title,tags:[category],url,desc}));
  filterList($('#library'),items,o=>`<article class="entry"><span class="meta">${o.tags[0]}</span><h3>${external(o.url,o.title)}</h3><p>${o.desc}</p></article>`,items.map(o=>o.tags[0]).filter((x,i,a)=>a.indexOf(x)===i));
+ foldFilters($('#library'));
 }
 // One recorded position from codinggame, outputs/diagnostics/turn4/fixture.json.
 // A single-turn reduction of engine/transition.py. Both sides can reinforce 10.
@@ -1166,13 +1353,14 @@ function bindStretch(label){
    story.classList.toggle('expanded',on);
    button.setAttribute('aria-expanded',String(on));
    button.setAttribute('aria-label',(on?'Shrink ':'Expand ')+label);
+   button.title=button.getAttribute('aria-label');
    button.innerHTML=icon(on?'contract':'focus');
  }
  expand(story.classList.contains('expanded'));
  button.onclick=()=>expand(!story.classList.contains('expanded'));
  let down=null;
  grip.onpointerdown=e=>{
-   if(e.target.closest('a,button')||!button.offsetWidth||e.button!==0)return;
+   if(!portrait()||e.target.closest('a,button')||!button.offsetWidth||e.button!==0)return;
    grip.setPointerCapture(e.pointerId);down=e.clientY;
  };
  grip.onpointerup=e=>{
@@ -1195,6 +1383,117 @@ function trackReading(content){
  size.observe(content);changes.observe(content,{childList:true,subtree:true});
  content.onscroll=update;update();
  stopReading=()=>{size.disconnect();changes.disconnect();content.onscroll=null;stopReading=null};
+}
+// Hand-drawn project marks, made from the same ink and gold as the landscape.
+function projectMark(id){
+ const art={
+  odc:`<g transform="rotate(-28 40 40)">
+    <circle cx="40" cy="40" r="33" stroke-dasharray="1 5" opacity=".6"/>
+    <circle cx="40" cy="40" r="22" fill="#d86935" stroke="#ffd596"/>
+    <clipPath id="orb"><circle cx="40" cy="40" r="21.5"/></clipPath>
+    <g clip-path="url(#orb)" stroke="none">
+     <path d="M14 18H64V42Q42 33 14 40Z" fill="#f3ac5d"/>
+     <path d="M20 23H58V30Q43 26 20 34Z" fill="#ffdb85"/>
+     <path d="M14 48Q32 46 60 51L67 67H16Z" fill="#a44432"/>
+     <path d="M17 54Q44 50 66 61L67 67H16Z" fill="#73343a"/>
+    </g>
+    <path d="M19 35C-9 39 0 51 40 51S90 39 61 35" stroke="#342e30" stroke-width="5"/>
+    <path d="M19 35C-9 39 0 51 40 51S90 39 61 35" stroke="#ffdc9f" stroke-width="2.3"/>
+    <circle cx="69" cy="28" r="3.4" fill="#ffdd91"/><circle cx="13" cy="56" r="2.5" fill="#ec8e5f"/>
+   </g><path d="M17 9v9m-4-4h8m45 40v8m-4-4h8"/>`,
+  royal:`<circle cx="40" cy="40" r="34" fill="#502e2f"/><circle cx="40" cy="40" r="31" fill="#2c333b" stroke="#dda864"/>
+   ${Array.from({length:24},(_,i)=>`<path transform="rotate(${15*i} 40 40)" d="M36 10h8l-1.3 10h-5.4z" fill="${!i?'#72aa89':i%2?'#c75f42':'#344451'}" stroke-width=".7"/>`).join('')}
+   <circle cx="40" cy="40" r="19" fill="#5a3331"/>
+   <circle cx="40" cy="40" r="16" stroke="#a86743" stroke-dasharray="1 3"/>
+   <path d="M40 23L44 36L57 40L44 44L40 57L36 44L23 40L36 36Z" fill="#df964e"/>
+   <circle cx="40" cy="40" r="3.5" fill="#fbdb99"/><circle cx="58" cy="21" r="3" fill="#fff3d6" stroke="#fff3d6"/>`,
+  quiz:`<circle cx="40" cy="40" r="33" stroke-dasharray="1 5" opacity=".65"/>
+   <circle cx="40" cy="40" r="29" stroke="#c49461" opacity=".45"/>
+   <path d="M31 34h33a8 8 0 0 1 8 8v11a8 8 0 0 1-8 8h-2l2 9-13-9H31a8 8 0 0 1-8-8V42a8 8 0 0 1 8-8Z" fill="#aa5235" stroke="#ffbb73"/>
+   <path d="M16 17h30a9 9 0 0 1 9 9v12a9 9 0 0 1-9 9H29L15 58l3-11h-2a9 9 0 0 1-9-9V26a9 9 0 0 1 9-9Z" fill="#264652"/>
+   <path d="M18 28h25m-25 8h15m17 16h12" stroke-width="2.6"/>
+   <path d="M62 10v13m-6-6h12" stroke-width="1.6"/>`
+ };
+ return `<svg aria-hidden="true" class="project-mark" viewBox="0 0 80 80">${art[id]}</svg>`;
+}
+function listHeading(host,title){
+ return `<div class="list-heading">${heading(title)}
+   <button class="filter-btn" aria-label="Filter ${title.toLowerCase()}" aria-expanded="false" aria-controls="${host}">${icon('sliders')} Filter</button>
+ </div><div id="${host}"></div>`;
+}
+function foldFilters(host,previouslyOpen=false){
+ const btn=host.previousElementSibling.querySelector('.filter-btn'),chips=host.querySelector('.chips');
+ if(!chips){btn.hidden=true;return}
+ chips.id=host.id+'-filters';
+ btn.setAttribute('aria-controls',chips.id);
+ const set=open=>{
+   chips.hidden=!open;
+   btn.setAttribute('aria-expanded',String(open));
+ };
+ const hint=document.createElement('button');
+ hint.className='selected-filter';
+ hint.title='Clear filter';
+ host.insertBefore(hint,chips);
+ function selected(){
+   const el=chips.querySelector('[aria-pressed=true]');
+   hint.hidden=!el||el===chips.firstElementChild;
+   if(!hint.hidden){
+     hint.innerHTML=esc(el.textContent)+' '+icon('close');
+     hint.setAttribute('aria-label','Clear '+el.textContent+' filter');
+   }
+ }
+ btn.onclick=()=>set(chips.hidden);
+ hint.onclick=()=>{chips.firstElementChild.click();btn.focus({preventScroll:true})};
+ chips.addEventListener('click',e=>{
+   if(!e.target.closest('button'))return;
+   selected();set(false);btn.focus({preventScroll:true});
+ });
+ set(previouslyOpen);selected();
+}
+// Source-linked explanations of two different real-time architectures.
+function messageFlow(project){
+ const spin=project.id==='royal';
+ const code=spin?'e93cacbbb1a9aa28cc6344cfa198097646c919ba/server.js#L134-L181':'a6213f15311be079d49372d4cb6848fb6d3572a6/main.py#L582-L648';
+ const node=(heading,copy)=>`<div class="path-node"><strong>${heading}</strong><span>${copy}</span></div>`;
+ const stem=spin?node('Socket.IO','Round in memory'):node('Redis','Room snapshot and Pub/Sub');
+ const left=spin?node('Everyone','Round, phase and scores'):node('Server A','Saves the room and publishes an event');
+ const right=spin?node('One player','Bets, hand and payout'):node('Server B','Loads the room and updates its players');
+ const detail=spin?'The server also hides the dealer’s second card in the private message until the hand ends.':'Both servers keep their own WebSocket connections open. The event travels through Redis.';
+ return `<figure class="flow" aria-label="${spin?'Public and private updates':'Sharing one room between servers'}">
+   <div class="origin">${stem}</div>
+   <svg class="trunks" viewBox="0 0 300 39" preserveAspectRatio="none" aria-hidden="true">
+    ${spin?`<path d="M150 0V9Q150 15 145 15H80Q75 15 75 20V35M150 9Q150 15 155 15H220Q225 15 225 20V35M71 31L75 35L79 31M221 31L225 35L229 31"/>`:
+    `<path d="M75 37V21Q75 15 81 15H121Q127 15 127 9V2M123 6L127 2L131 6M173 0V9Q173 15 179 15H219Q225 15 225 21V35M221 31L225 35L229 31"/>`}
+   </svg>
+   <div class="branches">
+     <div><code>${spin?'state':'Publish'}</code>${left}</div>
+     <div><code>${spin?'me':'Subscribe'}</code>${right}</div>
+   </div>
+   <figcaption>${detail}
+   ${external(profile.github+'/'+project.repo+'/blob/'+code,spin?'See server.js':'See main.py')}</figcaption>
+ </figure>`;
+}
+// Preserved from the original site, src/content/writings/why-i-am-learning-linear-algebra.md.
+function showArchive(page){
+ const title='Why I Am Learning Linear Algebra';
+ document.title=title+' — Yassine Amzil';
+ page.innerHTML=`<a class="back" href="#notes">${icon('left')}Field Notes</a>
+  <article class="archive">
+   <div class="meta">From the archive · <time datetime="2026-07-16">16 July 2026</time></div>
+   ${heading(title)}
+   <p>Linear algebra is often introduced as a collection of procedures: multiply these matrices, reduce this system, compute that determinant. Those techniques matter, but they are not the main reason I want to understand the subject.</p>
+   <p>I am learning linear algebra because it is a language for structure.</p>
+   <h3>More than calculation</h3>
+   <p>Vectors can represent directions, data, or states. Matrices can describe transformations, relationships, and entire systems. Once those ideas become intuitive, many concepts in machine learning stop looking like isolated formulas.</p>
+   <p>The goal is not merely to know how to perform an operation. It is to see what the operation means geometrically and why it is useful.</p>
+   <h3>What I am focusing on</h3>
+   <p>For now, I am concentrating on a small group of ideas:</p>
+   <ul><li>vectors, span, and basis;</li><li>linear transformations;</li><li>eigenvalues and eigenvectors;</li><li>projections and least squares.</li></ul>
+   <p>I would rather understand these ideas well than hurry through a long syllabus. The most useful test is whether I can explain an idea simply, connect it to another subject, and recognize when it appears in a new form.</p>
+   <h3>Learning in public</h3>
+   <p>Writing is part of that test. A short explanation quickly reveals the places where my understanding is still vague. These notes are therefore not a record of finished knowledge. They are a way to make the process of learning more deliberate.</p>
+  </article>
+  <a class="back" href="#notes">${icon('left')}Back to Field Notes</a>`;
 }
 // RSS is optional data. No remote HTML, images or script enter the page.
 // A publication may restrict cross-origin reads. In that case visitors keep
@@ -1236,9 +1535,13 @@ async function getNotes(){
  }finally{clearTimeout(timeout)}
 }
 async function showNotes(page){
+ if(location.hash==='#notes/archive')return showArchive(page);
  page.innerHTML=heading('Field Notes')+`<p class="lead">Things I'm building, testing and trying to understand.</p>
   ${profile.substack?external(profile.substack,'Read on Substack','pill'):''}
-  <div class="notes-list" aria-live="polite"><p>Checking for published notes…</p></div>`;
+  <div class="notes-list" aria-live="polite"><p>Checking for published notes…</p></div>
+  <a class="archive-link" href="#notes/archive">
+   ${icon('notesIcon')}<span>Writing archive<small>One essay from July 2026</small></span>${icon('arrow')}
+  </a>`;
  const host=page.querySelector('.notes-list');
  try{
   const list=await getNotes();
@@ -1249,7 +1552,7 @@ async function showNotes(page){
     <h3>${external(n.url,n.title)}</h3>
     ${n.tags.length?`<p>${n.tags.map(esc).join(' · ')}</p>`:''}</article>`,tags);
  }catch{
-   host.innerHTML=`<p>${profile.substack?'The archive is available directly on Substack.':'No published notes available here yet.'}</p>`;
+   host.hidden=true;
  }
 }
 function showPage(id){
@@ -4123,6 +4426,7 @@ function buildLab(){
  }
  return {enter,changeView,leave(){pause();stopBatch();garden.root.visible=false;$('#story').classList.remove('expanded')},get active(){return !paused()}};
 }
+let shelfExpanded=null;
 function navigate(initial=false){
  const previous=route,story=$('#story');
  stopReading?.();
@@ -4135,6 +4439,13 @@ function navigate(initial=false){
  }
  document.title=route==='home'?'Yassine Amzil — Autumn Sanctuary':
    (places.find(([id])=>id===route)?.[1]||'Explore')+' — Yassine Amzil';
+ const article=route==='projects'&&projects.some(p=>location.hash==='#projects/'+p.id)||location.hash==='#notes/archive';
+ if(article&&shelfExpanded===null){
+   shelfExpanded=story.classList.contains('expanded');
+   if(portrait())story.classList.add('expanded');
+ }else if(!article&&shelfExpanded!==null){
+   story.classList.toggle('expanded',shelfExpanded);shelfExpanded=null;
+ }
  if(['home','explore','playground'].includes(route)&&previous!==route)story.classList.remove('expanded');
  for(const item of landmarks)item.light(false);
  document.body.dataset.route=route;
@@ -4145,7 +4456,7 @@ function navigate(initial=false){
  $('#explore').hidden=route!=='explore';
  story.hidden=['home','explore'].includes(route);
  if(route==='home'){preset=0;updatePreset()}
- $$('#menu nav a').forEach(a=>{
+ $$('#menu nav a,#primary a').forEach(a=>{
    if(a.hash==='#'+route)a.setAttribute('aria-current','page');
    else a.removeAttribute('aria-current');
  });
@@ -4156,7 +4467,7 @@ function navigate(initial=false){
    const entry=route==='home'?heroLink:$('#explore a[href="#'+previous+'"]')||$('#explore a');
    entry.focus({preventScroll:true});
  }
- world?.move(defaultScene(),initial);
+ if(initial||route!==previous||route==='home')world?.move(defaultScene(),initial);
  dirty=true;
 }
 addEventListener('hashchange',()=>navigate());
