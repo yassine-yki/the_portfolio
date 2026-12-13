@@ -720,24 +720,112 @@ body:not(.clean)[data-route=home].close-view #veil{background:linear-gradient(90
  background:radial-gradient(ellipse at top right,#b361421d,transparent 57%),linear-gradient(145deg,#162331f9,#1b202bf5)}
 .flow .trunks path{vector-effect:non-scaling-stroke}
 #story .scroll .link:focus-visible,#story .entry:focus-visible{outline-offset:2px}
+#view:focus-visible{outline-offset:-5px}
+#skip,#cameraHelp{position:fixed;z-index:12;left:50%;translate:-50% 0;background:#101e2b;color:var(--paper);border-radius:24px;padding:10px 16px;text-align:center;box-shadow:0 4px 12px #09172652}
+#skip{top:-100vh}
+#skip:focus-visible{top:max(10px,env(safe-area-inset-top))}
+#cameraHelp{display:none;pointer-events:none;bottom:max(var(--bar),env(safe-area-inset-bottom));width:max-content;max-width:88%;font-size:13px;color:var(--gold)}
+body:not(.clean) #view:focus-visible ~ #cameraHelp{display:block}
+@media(orientation:portrait) and (min-width:380px) and (min-height:826px){
+ #story:not(.expanded) #gallery .entry:not(.featured) p{display:block}
+ #gallery .entry .meta{font-size:10px}
+}
+/* Show camera keys in the space normally occupied by the mouse hint. */
+@media(orientation:landscape){
+ body[data-route=home] #cameraHelp{left:var(--margin);translate:none;max-width:calc(100vw - var(--margin)*2 - 294px);font-size:12px;padding:9px 13px}
+ body[data-route=home]:has(#view:focus-visible) #tip{visibility:hidden}
+ body[data-route=home]:has(#view:focus-visible) #ripple:not([hidden]){transform:translateY(-58px)}
+ body[data-route=explore] #cameraHelp{bottom:calc(var(--bar) + 76px)}
+ body:not([data-route=home],[data-route=explore]) #cameraHelp{right:var(--margin);left:auto;translate:none;max-width:40vw}
+}
+@media(orientation:portrait){
+ #cameraHelp{top:calc(max(var(--bar),env(safe-area-inset-top)) + 55px);bottom:auto;font-size:12px;max-width:92%}
+}
+/* The same short profile doubles as the no-script experience. */
+#printWork{font-size:14px;gap:7px;color:var(--gold);padding:5px 0;margin-left:auto}
+#printWork svg{width:17px;height:17px}
+#printWork:hover{color:var(--paper)}
+@media(max-width:420px),(orientation:landscape) and (max-width:840px){
+ #printWork{font-size:13px;margin-left:0}
+ [data-route=contact] .source{gap:7px 13px}
+}
+#profileSheet{display:none;margin:0 auto;padding:clamp(25px,6vw,65px) 7vw;max-width:930px;--accent:var(--gold);--edge:#ffeccf47}
+#profileSheet header,#profileSheet footer,#profileSheet .byline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+#profileSheet .byline{justify-content:flex-start;color:var(--accent);font-size:12px;letter-spacing:.13em;text-transform:uppercase}
+#profileSheet svg{width:26px;height:26px}
+#profileSheet h1{font-size:clamp(38px,6vw,63px);letter-spacing:-.04em;margin-top:8px}
+#profileSheet address{font-style:normal;display:grid;gap:6px;font-size:14px}
+#profileSheet a,#profileSheet em{color:var(--accent)}
+#profileSheet .sheet-intro{font:clamp(23px,4vw,32px)/1.25 var(--serif);margin:31px 0 14px;letter-spacing:-.02em}
+#profileSheet h2{margin:34px 0 14px;font-size:27px}
+#profileSheet section{border-top:1px solid var(--edge);padding:19px 0}
+#profileSheet h3{font-size:23px;line-height:1.25}
+#profileSheet small{display:block;font-size:12px;letter-spacing:.07em;text-transform:uppercase;margin:6px 0 10px}
+#profileSheet footer{border-top:1px solid var(--edge);padding:20px 0}
+#profileSheet footer h2{margin:0}
+@page{margin:16mm}
+@media print{
+ :root{--gold:#914324;--ink:#1e282d;--paper:#19262d;--line:#ccd2d4;color-scheme:light}
+ html,body,.no-gl body{width:auto;height:auto;overflow:visible;background:white;color:var(--ink);font-size:11pt}
+ #landscape,#loading,#ui,#veil,#profileSheet .crest{display:none}
+ #profileSheet{display:block;max-width:none;padding:0;--accent:#8a3d1c;--edge:#cbbfb7}
+ #profileSheet .byline{font-size:8.5pt}
+ #profileSheet h1{font-size:34pt;margin-top:3pt}
+ #profileSheet address{font-size:10pt;gap:3pt;text-align:right}
+ #profileSheet a{text-decoration:none}
+ #profileSheet .sheet-intro{font-size:19pt;margin:19pt 0 7pt}
+ #profileSheet p{line-height:1.48}
+ #profileSheet h2{font-size:17pt;margin:22pt 0 7pt}
+ #profileSheet section{position:relative;break-inside:avoid;padding:14pt 0}
+ #profileSheet h3{font-size:15pt}
+ #profileSheet h3 a{color:var(--ink)}
+ #profileSheet small{font-size:8.5pt;margin:4pt 0 6pt;color:var(--accent)}
+ #profileSheet section p{margin-bottom:13pt}
+ #profileSheet h3 a:after{content:attr(href);font:9pt var(--sans);position:absolute;bottom:11pt;left:0;color:var(--accent)}
+ #profileSheet footer{padding:13pt 0 0;break-inside:avoid}
+}
+@media print{
+ /* Print the actual essay or case study when one is open. */
+ body:has(#story:not([hidden]) :is(.case,.archive)) #profileSheet{display:none}
+ body:has(#story:not([hidden]) :is(.case,.archive)) #ui{display:block;visibility:visible;opacity:1}
+ #ui :is(#bar,#base,#settings,#menu,#cameras,#landmarks,#secret,.story-top,.pager,.back,.conclusion){display:none}
+ #ui #story,#ui #story .scroll{position:static;display:block;inset:auto;translate:none;transform:none;visibility:visible;width:auto;max-width:none;height:auto;overflow:visible;mask-image:none;-webkit-mask-image:none;background:none;border:0;padding:0;box-shadow:none;transition:none;animation:none;color:var(--ink)}
+ #ui #story .scroll:before{display:block;content:'Yassine Amzil    /    Autumn Sanctuary';letter-spacing:.12em;text-transform:uppercase;font-size:8.5pt;color:var(--gold);padding-bottom:9pt;margin-bottom:16pt;border-bottom:1px solid var(--line)}
+ #ui #story .scroll :is(p,ul){color:var(--ink);font-size:11pt;line-height:1.5;margin:5pt 0 12pt;orphans:3;widows:3}
+ #ui #story .case .meta{font-size:9pt;color:var(--gold);margin:4pt 0 6pt}
+ #ui #story .case .source{margin:0;padding:0 0 8pt}
+ #ui #story .source a{padding:0;font-size:10pt}
+ .case-heading{gap:13pt;margin-bottom:4pt}
+ .case-heading .project-mark{width:42pt}
+ #ui #story h2{font-size:25pt}
+ #ui #story h3{font-size:16pt;margin:14pt 0 3pt;break-after:avoid}
+ #ui #story :is(.flow,#turnStudy){background:none;color:var(--ink);border-color:var(--line);margin:12pt auto;max-width:370pt;padding:12pt;break-inside:avoid}
+ #ui #story .flow :is(strong,span,figcaption,code),#situation,.tally span:last-child{color:var(--ink)}
+ #ui #story .flow .origin .path-node{background:none;border-color:#ae8064}
+ .flow .trunks{color:var(--gold)}
+ #ui #story #turnStudy h3{margin-top:5pt}
+ #turnStudy .decide{display:inline-block;border-radius:3px}
+ #turnStudy .decide button[aria-pressed=false]{display:none}
+ #turnStudy .decide button[aria-pressed=true]{padding:3pt 6pt;background:none;color:var(--ink)}
+ #turnStudy .decide button[aria-pressed=true]:before{content:'Selected move · '}
+ #turnStudy .tally span{color:var(--ink)}
+ #turnStudy .edges{stroke:#9ba9ae}
+ #turnStudy .orbit-map{max-width:250pt;margin:5pt auto}
+ #ui #story .scroll .case:after{content:'Yassine Amzil  ·  github.com/yassine-yki';color:var(--gold);font-size:10pt}
+}
 </style>
 </head>
 <body>
-<canvas id="view" aria-label="A five-storey pagoda, maple trees, waterfalls and a koi pond above a sea of clouds. Drag to orbit, pinch or scroll to zoom."></canvas>
+<div role="region" aria-label="Sanctuary landscape" id="landscape">
+ <a href="#portfolio" id="skip">Skip to projects</a>
+ <canvas id="view" role="img" aria-label="A five-storey pagoda, maple trees, waterfalls and a koi pond above a sea of clouds. Drag to orbit, pinch or scroll to zoom." aria-describedby="cameraHelp"></canvas>
+ <span id="cameraHelp">Shift + arrows to orbit · + / − to zoom · 0 to reset</span>
+ <button class="glass" id="restore" title="Show UI (H)" aria-label="Show controls" hidden><svg><use href="#glyph-focus"/></svg></button>
+</div>
 <div id="veil"></div>
 <div id="loading" role="status"><svg aria-hidden="true" class="crest"><use href="#glyph-maple"/></svg>Autumn Sanctuary</div>
 <noscript>
- <style>body{height:100%;overflow:auto}#ui,#view,#veil,#loading{display:none}article{max-width:590px;margin:10vh auto;padding:20px}article p,article h2{margin:20px 0}</style>
- <article>
-  <h1>Yassine Amzil</h1>
-  <p>Building intelligent systems. Understanding their limits.</p>
-  <p>I'm interested in software engineering, AI agents and how to evaluate their decisions. This site's interactive garden needs JavaScript. You can still browse my work here.</p>
-  <h2>Selected projects</h2>
-  <p><a href="https://github.com/yassine-yki/codinggame">ODC Champions 2026</a> · Replaying turns and comparing agent strategies.</p>
-  <p><a href="https://github.com/yassine-yki/house-always-wins0">Royal Spin</a> · A shared multiplayer game with separate views for the room, players and host.</p>
-  <p><a href="https://github.com/yassine-yki/Questions-pour-un-champion">Questions pour un champion</a> · Keeping a quiz room in sync across WebSocket connections.</p>
-  <a href="https://substack.com/@yassineyki">Field Notes</a> · <a href="mailto:amzil.yassinesm@gmail.com">Email me</a>
- </article>
+ <style>html,body{overflow:auto;height:auto;min-height:100%}body{background:radial-gradient(ellipse at top right,#472f30,transparent 50%),var(--ink)}#ui,#landscape,#veil,#loading{display:none}#profileSheet{display:block}</style>
 </noscript>
 <svg xmlns="http://www.w3.org/2000/svg" id="symbols" aria-hidden="true">
 <symbol id="glyph-maple" viewBox="0 0 40 40"><path d="M20 0 22 8 24 6 23 15 30 8 30 11 37 6 33 15 36 14 27 22 34 21 32 24 40 24 32 28 34 30 24 29 30 35 21 31 20.7 40 19 40 19 31 10 35 16 29 6 30 8 28 0 24 8 24 6 21 13 22 4 14 7 15 3 6 10 11 10 8 17 15 16 6 18 8Z"/></symbol>
@@ -769,6 +857,7 @@ body:not(.clean)[data-route=home].close-view #veil{background:linear-gradient(90
 <symbol id="glyph-link" viewBox="0 0 24 24"><path d="M10 7l2-2a5 5 0 0 1 7 7l-2 2M7 10l-2 2a5 5 0 0 0 7 7l2-2M8 16l8-8"/></symbol>
 <symbol id="glyph-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
 <symbol id="glyph-contract" viewBox="0 0 24 24"><path d="M3 9h6V3m6 0v6h6m0 6h-6v6m-6 0v-6H3"/></symbol>
+<symbol id="glyph-printer" viewBox="0 0 24 24"><path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM17 11h1"/></symbol>
 <symbol id="glyph-save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></symbol>
 </svg>
 <div id="ui">
@@ -788,7 +877,7 @@ body:not(.clean)[data-route=home].close-view #veil{background:linear-gradient(90
    <button id="menuBtn" aria-label="Menu" class="glass menu-btn" aria-expanded="false" aria-controls="menu">Menu <svg aria-hidden="true"><use href="#glyph-bars"/></svg></button>
   </div>
  </header>
- <main>
+ <main id="portfolio" tabindex="-1">
   <div id="hero">
    <h1>Yassine Amzil</h1>
    <p class="statement">Building intelligent systems.<br><em>Understanding their limits.</em></p>
@@ -834,7 +923,38 @@ body:not(.clean)[data-route=home].close-view #veil{background:linear-gradient(90
   <nav aria-label="Camera views"></nav>
  </aside>
 </div>
-<button class="glass" id="restore" title="Show UI (H)" aria-label="Show controls" hidden><svg><use href="#glyph-focus"/></svg></button>
+<!-- Static, linked overview for print and browsers without scripting. -->
+<article id="profileSheet" aria-label="Portfolio overview">
+ <header>
+  <div>
+   <p class="byline"><svg class="crest" aria-hidden="true"><use href="#glyph-maple"/></svg>Autumn Sanctuary</p>
+   <h1>Yassine Amzil</h1>
+  </div>
+  <address>
+   <a href="mailto:amzil.yassinesm@gmail.com">amzil.yassinesm@gmail.com</a>
+   <a href="https://github.com/yassine-yki">github.com/yassine-yki</a>
+  </address>
+ </header>
+ <p class="sheet-intro">Building intelligent systems.<br><em>Understanding their limits.</em></p>
+ <p>I'm interested in software engineering and the development of intelligent applications. Lately, I've been exploring AI agents, evaluation systems and the environments we use to test them.</p>
+ <h2>Selected projects</h2>
+ <section>
+  <h3><a href="https://github.com/yassine-yki/codinggame">ODC Champions 2026</a></h3>
+  <small>Python · C++ · PowerShell</small>
+  <p>Replaying recorded matches to compare agent strategies. A turn simulator helps isolate failed predictions when two agents act at the same time.</p>
+ </section>
+ <section>
+  <h3><a href="https://github.com/yassine-yki/house-always-wins0">Royal Spin</a></h3>
+  <small>Node.js · Express · Socket.IO</small>
+  <p>A real-time multiplayer game with virtual points. One server sends public round updates to the room and private messages to each player’s phone.</p>
+ </section>
+ <section>
+  <h3><a href="https://github.com/yassine-yki/Questions-pour-un-champion">Questions pour un champion</a></h3>
+  <small>Python · FastAPI · WebSockets · Redis</small>
+  <p>A live quiz that can share a room across servers. Redis stores room snapshots and relays events to the workers that own each player's connection.</p>
+ </section>
+ <footer><h2>Field Notes</h2><a href="https://substack.com/@yassineyki">substack.com/@yassineyki</a></footer>
+</article>
 <script>document.body.dataset.route="home"</script>
 <script type="module">
 // One dependency. All geometry, pigment, skies, audio and motion are synthesized here.
@@ -860,15 +980,9 @@ const canvas=$('#view');
 let T,renderer;
 // Start fetching the one module immediately. Navigation and the 2D board work
 // independently while either mirror is still loading.
-async function loadThree(origin){
- let timer;
- try{
-   return await Promise.race([
-    import(origin+'/three@0.174.0/build/three.module.min.js'),
-    new Promise((_,reject)=>timer=setTimeout(()=>reject(new Error('CDN timeout')),6300))
-   ]);
- }finally{clearTimeout(timer)}
-}
+// A pending import cannot be cancelled. Let slow transfers finish while
+// the reading view is usable and request the mirror only on failure.
+const loadThree=origin=>import(origin+'/three@0.174.0/build/three.module.min.js');
 const threeReady=loadThree('https://cdn.jsdelivr.net/npm').catch(()=>loadThree('https://unpkg.com'));
 // The destinations double as deep links and as the keyboard-accessible map.
 const places=[
@@ -981,7 +1095,7 @@ document.addEventListener('pointerdown',e=>{
 });
 function clean(enable){
  closePop();document.body.classList.toggle('clean',enable);
- $('#restore').hidden=!enable;$('#ui').inert=enable;
+ $('#restore').hidden=!enable;$('#ui').inert=enable;$('#skip').hidden=enable;
  (enable?$('#restore'):$('#settingsBtn')).focus({preventScroll:true});
 }
 $('#cleanBtn').onclick=()=>clean(true);
@@ -1322,7 +1436,7 @@ function turnStudy(root){
    root.querySelector('#situation').textContent=actual&&spread?'Recorded turn':actual?'Alternative move':'Old assumption';
    root.querySelector('.tally strong').textContent=score.join(' – ');
    root.querySelector('.finding p').textContent=spread?
-     (actual?'The opponent takes 10. Our unit on 13 disappears in attrition. Uncheck the reply to see what the model missed.':
+     (actual?'The opponent takes planet 10. Our unit on 13 disappears in attrition. Ignoring that reply would have predicted a lead.':
       'Without the reply, our agent keeps 10 and gains 13. That apparent lead depends on ignoring the opponent’s move.'):
      (actual?'Planet 10 stays tied at ten units each. Neither side controls it, and the agent avoids falling behind this turn.':
       'Without the reply, holding wins planet 10 but leaves 13 empty. The old evaluator preferred spreading.');
@@ -1588,7 +1702,10 @@ function showPage(id){
    <div class="mail-row"><a class="pill" href="mailto:${profile.email}">${icon('contactIcon')}${profile.email}</a>
    <button class="small-btn" id="copyEmail" title="Copy email address" aria-label="Copy email address">${icon('copy')}</button></div>
    <span class="copy-feedback" role="status"></span>
-   <div class="source">${[['github','GitHub'],['substack','Substack'],['linkedin','LinkedIn']].map(([k,label])=>profile[k]?external(profile[k],label):'').join('')}</div>`;
+   <div class="source">${[['github','GitHub'],['substack','Substack'],['linkedin','LinkedIn']].map(([k,label])=>profile[k]?external(profile[k],label):'').join('')}
+     <button class="inline" id="printWork">${icon('printer')} Print portfolio</button>
+   </div>`;
+   $('#printWork').onclick=()=>window.print();
    $('#copyEmail').onclick=e=>copyText(e.currentTarget,profile.email,content.querySelector('.copy-feedback'));
  }
  bindStretch('reading panel');
@@ -1850,7 +1967,9 @@ function makeSimulator(seeded){
 function readingView(){
  const plate=document.createElement('canvas'),g=plate.getContext('2d',{willReadFrequently:true});
  if(!g)return;
- plate.id='print';canvas.after(plate);
+ plate.id='print';plate.setAttribute('role','img');
+ plate.setAttribute('aria-label','A painted Japanese pagoda and autumn trees floating above the clouds at sunset.');
+ canvas.after(plate);
  function draw(){
    const W=innerWidth,H=innerHeight,scale=mn(1.6,devicePixelRatio,1800/W);
    plate.width=W*scale;plate.height=H*scale;
@@ -1981,7 +2100,7 @@ function readingView(){
  draw();addEventListener('resize',draw);
  return ()=>{
    removeEventListener('resize',draw);
-   plate.id='outgoing';
+   plate.id='outgoing';plate.setAttribute('aria-hidden','true');
    if(reduceM.matches||!plate.animate){plate.remove();return}
    const fade=plate.animate([{opacity:1},{opacity:0}],{duration:720,fill:'forwards'});
    fade.onfinish=()=>plate.remove();
@@ -2909,13 +3028,13 @@ disk(...[pond[0],waterY,pond[1],2.2,1.604,water]).renderOrder=4;
 
 const pondBounds=new T.Sphere(V(pond[0],waterY,pond[1]),2.22),pondView=new T.Frustum();
 let refFrame=0;
-function mirrorPond(){
+function mirrorPond(force=false){
  const p=camera.position;
  if(p.distanceToSquared(pondBounds.center)>330||p.y<waterY||!landscape.visible||
     !pondView.setFromProjectionMatrix(skyVP).intersectsSphere(pondBounds)){
     water.uniforms.hasMirror.value=0;return;
  }
- if(++refFrame%2===0&&water.uniforms.hasMirror.value)return;
+ if(!force&&opt.motion&&++refFrame%2===0&&water.uniforms.hasMirror.value)return;
  refCam.position.copy(p);refCam.position.y=2*waterY-p.y;
  const d=camera.getWorldDirection(V());d.y*=-1;
  refCam.up.set(0,-1,0);
@@ -3804,7 +3923,7 @@ function capture(){
  // the larger buffers, and no persistent drawing buffer is required.
  return new Promise((resolve,reject)=>{
    restoreSize=true;resize(true);
-   refreshSky();mirrorPond();post();
+   refreshSky();mirrorPond(true);post();
    canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('Empty image')),'image/png');
  });
 }
@@ -3937,7 +4056,25 @@ function zoom(scale){
  const dist=destination(defaultScene())[5];
  target[5]=clamp(target[5]*scale,dist*.63,dist*1.57);
 }
+function orbit(horizontal,vertical){
+ cancelFlight();
+ const board=route==='playground';
+ target[3]+=horizontal;
+ if(board)target[3]=clamp(Math.atan2(sin(target[3]),cos(target[3])),-.63,.63);
+ target[4]=clamp(target[4]+vertical,board?.67:.012,1.42);
+}
+canvas.addEventListener('keydown',e=>{
+ if(e.metaKey||e.ctrlKey||e.altKey||!world)return;
+ const k=e.key;
+ if(e.shiftKey&&k.startsWith('Arrow')){
+   orbit(k==='ArrowLeft'?-.105:k==='ArrowRight'?.105:0,k==='ArrowUp'?.075:k==='ArrowDown'?-.075:0);
+ }else if(k==='+'||k==='='||k==='-')zoom(k==='-'?1.08:1/1.08);
+ else if(k==='0')move(defaultScene());
+ else return;
+ e.preventDefault();e.stopPropagation();
+});
 canvas.addEventListener('wheel',e=>{
+ if(e.ctrlKey||e.metaKey)return;
  e.preventDefault();zoom(Math.exp(clamp(e.deltaY*(e.deltaMode?16:1),-120,120)*.0013));
 },{passive:false});
 canvas.addEventListener('pointerdown',e=>{
@@ -3961,11 +4098,7 @@ canvas.addEventListener('pointermove',e=>{
  if(f){
    zoom(Math.hypot(old[0]-f[0],old[1]-f[1])/mx(1,Math.hypot(x-f[0],y-f[1])));
  }else{
-   cancelFlight();
-   const board=route==='playground';
-   target[3]-=(x-old[0])*.005;
-   if(board)target[3]=clamp(Math.atan2(sin(target[3]),cos(target[3])),-.63,.63);
-   target[4]=clamp(target[4]+(y-old[1])*.004,board?.67:.012,1.42);
+   orbit((old[0]-x)*.005,(y-old[1])*.004);
  }
  pointers.set(e.pointerId,[x,y]);
 });
@@ -4014,7 +4147,7 @@ function painting(preview=false){
  $('#ui').inert=false;
 }
 function enterScene(model){
- world=model;
+ world=model;canvas.tabIndex=0;
  lab?.changeView();
  world.move(defaultScene(),true);
  rootPage.classList.remove('no-gl');
@@ -4449,6 +4582,7 @@ function navigate(initial=false){
  if(['home','explore','playground'].includes(route)&&previous!==route)story.classList.remove('expanded');
  for(const item of landmarks)item.light(false);
  document.body.dataset.route=route;
+ $('#skip').textContent=route==='home'?'Skip to projects':'Skip to content';
  closePop();
  if(previous==='playground'&&route!=='playground')lab?.leave();
  $('#hero').hidden=route!=='home';
@@ -4470,6 +4604,12 @@ function navigate(initial=false){
  if(initial||route!==previous||route==='home')world?.move(defaultScene(),initial);
  dirty=true;
 }
+$('#skip').onclick=e=>{
+ e.preventDefault();closePop();
+ if(route==='home'){location.hash='projects';return}
+ const landing=route==='explore'?$('#explore a'):$('#story .scroll');
+ (landing||$('#portfolio')).focus({preventScroll:true});
+};
 addEventListener('hashchange',()=>navigate());
 document.addEventListener('click',e=>{
  const link=e.target.closest('a[href^="#"]');
