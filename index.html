@@ -373,6 +373,35 @@ option{background:#252a30;color:#fff}
  .runbar{gap:4px}
 }
 @media(max-width:390px){#tables table,#tables th{font-size:10px}.compare-bar{gap:8px}.lab-scroll .pill{padding-inline:9px}}
+/* Matched runs, measured search work and replay controls. */
+#runLink,#exportCsv{color:var(--gold)}
+#linkNote:empty{display:none}
+#linkNote{padding:3px var(--pad) 8px;font-size:12px}
+#linkNote input{min-width:0}
+#toBatch{margin:-8px 0 10px;color:var(--gold)}
+.episode-summary{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;column-gap:12px;font-variant-numeric:tabular-nums}
+#expandedCount{font-size:12px;color:var(--gold)}
+#tables td.rate{background:linear-gradient(90deg,#f4bd6b8a var(--wins),#efe9d417 var(--wins)) left bottom / 100% 2px no-repeat}
+#insight{font:italic 17px/1.4 var(--serif);color:var(--gold);border-left:1px solid;padding-left:12px;margin:17px 0}
+#tables #runStats{color:var(--gold);font-size:12px;line-height:1.4;font-variant-numeric:tabular-nums}
+#exportCsv{display:flex;gap:6px;padding-inline:6px;font-size:13px}
+#exportCsv svg{width:16px}
+#batch .row{gap:5px}
+#labLabel{font-variant-numeric:tabular-nums}
+#batch .topline{gap:4px;flex-wrap:wrap}
+[data-route=playground] .story-top{gap:6px}
+[data-route=playground] .story-top .row{gap:2px}
+@media(max-width:390px),(orientation:landscape) and (max-width:730px){
+ [data-route=playground] .kicker{gap:6px;letter-spacing:.085em;font-size:10px}
+ #tables tbody td{font-size:11px}
+ #tables thead th{font-size:10px;letter-spacing:-.02em}
+ #expandedCount,#session{font-size:11px}
+}
+@media(max-width:350px),(orientation:landscape) and (max-width:600px){
+ [data-route=playground] .story-top .row{gap:0}
+ #labLabel{letter-spacing:.04em}
+ #tables :is(thead th,tbody td){font-size:10px;letter-spacing:-.02em}
+}
 #cameras{bottom:calc(var(--bar) + 56px);top:auto;width:min(306px,100% - var(--margin)*2)}
 #cameras nav button{display:flex;gap:23px;padding:9px 12px;align-items:center;border-radius:12px;font:18px var(--serif)}
 #cameras nav button:hover,#cameras [aria-pressed=true]{background:#fff1}
@@ -587,6 +616,7 @@ body:not(.clean)[data-route=home].close-view #veil{background:linear-gradient(90
 <symbol id="glyph-focus" viewBox="0 0 24 24"><path d="M9 3H3v6m12-6h6v6M9 21H3v-6m12 6h6v-6"/></symbol>
 <symbol id="glyph-camera" viewBox="0 0 24 24"><path d="M2 7h5l2-3h6l2 3h5v13H2z"/><circle cx="12" cy="13" r="4"/></symbol>
 <symbol id="glyph-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1"/></symbol>
+<symbol id="glyph-link" viewBox="0 0 24 24"><path d="M10 7l2-2a5 5 0 0 1 7 7l-2 2M7 10l-2 2a5 5 0 0 0 7 7l2-2M8 16l8-8"/></symbol>
 <symbol id="glyph-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
 <symbol id="glyph-contract" viewBox="0 0 24 24"><path d="M3 9h6V3m6 0v6h6m0 6h-6v6m-6 0v-6H3"/></symbol>
 <symbol id="glyph-save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></symbol>
@@ -1443,6 +1473,7 @@ function makeSimulator(seeded){
    }
    render(){
      return {...this.observe(),seen:[...this.revealed],visible:this.visible.slice(),path:this.path.slice(),
+       actions:this.actions,done:this.done,success:this.success,
        terrain:this.cells.map((v,i)=>this.revealed.has(i)?v:'unknown')};
    }
    getMetrics(){
@@ -1468,10 +1499,12 @@ function makeSimulator(seeded){
        return {action:choices[0]?.a??0,events};
      }
      const reactive=type==='replan';
+     let expanded=0;
      if(!observation.moved&&!first)plan=[];
      const changed=plan.length&&blocked(memory[neighbors[pos][plan[0]]]);
      if(!plan.length||reactive){
        const result=solve({...observation,cells:memory},type!=='bfs');
+       expanded=result.expanded;
        if(first||!plan.length||changed||plan[0]!==result.actions?.[0]){
          if(changed&&reactive)events.push('Detect blocked path');
          events.push((first?'Plan':'Recalculate')+' route · '+result.expanded+' states');
@@ -1479,8 +1512,13 @@ function makeSimulator(seeded){
        plan=result.actions||[];
      }
      first=false;
-     return {action:plan.shift()??choices[0]?.a??0,events};
+     return {action:plan.shift()??choices[0]?.a??0,events,expanded};
    };
+ }
+ // Count actual work across all search calls, including discarded plans.
+ // Simple policies never search. They have no comparable expansion count.
+ function searchWork(tape){
+   return tape[0]?.expanded==null?null:tape.reduce((n,d)=>n+d.expanded,0);
  }
  class Evaluator {
    episode(config,agent,seed){
@@ -1489,7 +1527,7 @@ function makeSimulator(seeded){
      while(!env.done){
        const decision=act(env.observe());env.step(decision.action);tape.push(decision);
      }
-     return {seed,agent,tape,metrics:env.getMetrics()};
+     return {seed,agent,tape,metrics:env.getMetrics(),expanded:searchWork(tape)};
    }
    summarize(episodes){
      const metrics=episodes.map(e=>e.metrics),n=metrics.length;
@@ -1498,10 +1536,11 @@ function makeSimulator(seeded){
      return {n,wins:metrics.filter(o=>o.success).length,rate:mean('success'),
        actions:mean('actions'),path:mean('path'),invalid:mean('invalid'),
        collisions:mean('collisions'),reward:mean('reward'),
+       expanded:episodes[0].expanded==null?null:episodes.reduce((sum,e)=>sum+e.expanded,0)/n,
        efficiency:eff.length?eff.reduce((a,b)=>a+b.efficiency,0)/eff.length:null};
    }
  }
- return {Environment,policy,Evaluator,generate,solve};
+ return {Environment,policy,Evaluator,generate,solve,searchWork};
 }
 // A procedural ink-and-wash plate for browsers without WebGL or network
 // access. The portfolio and the algorithmic simulation remain functional.
@@ -1755,6 +1794,14 @@ vec3 paint(vec3 c,vec3 p,vec3 n,float k){
   else if(k>2.5&&k<3.5) v=c*(.88+.228*autumn);
   else if(k>3.5&&k<4.5) v+=vec3(1.,.79,.42)*(.7*rim+.38*sh);
   else if(k>6.5&&k<7.5) v=c;
+  else if(k>7.5&&k<8.5){
+    float stream=fb(p.xz*vec2(.22,.83)-vec2(.02,.2)*clock);
+    float line=fb(p.xz*vec2(.61,2.6)-vec2(.08,.6)*clock+.074*stream);
+    v=c*(.66+.6*stream)+vec3(.15,.31,.25)*smoothstep(.55,.77,.58*line+.42*stream);
+  }else if(k>8.5){
+    float grain=fb(p.xz*.62+.03*fb(p.xz*.12));
+    v=c*vec3(.86,.86,.94)*(.71+.24*up+.17*grain);
+  }
   if(k<2.5){
     vec2 t=p.xz+vec2(p.y*.55,p.y*.93);
     vec3 a=texture2D(grainTex,t*.56).rgb;
@@ -3131,12 +3178,16 @@ function createGarden(){
    b.ell(i*.151,-.084,.119,.153,.124,.14,fur,7,8,5);
    b.rod([i*.182,.126,-.031],[i*.248,.421,-.065],.144,.016,orange,7,5,true);
    b.tri([i*.114,.193,.086],[i*.231,.358,-.005],[i*.249,.177,.073],0x6a2922,7);
-   b.ell(i*.119,.012,.227,.028,.041,.026,black,7,8,5);
+   b.ell(i*.119,.012,.227,.035,.048,.032,black,7,8,5);
    b.ell(i*.112,.028,.251,.009,.013,.01,0xffffff,7,5,4);
  }
  b.ell(0,-.079,.205,.103,.093,.128,fur,7);
  b.ell(0,-.051,.323,.041,.03,.031,black,7);
  const head=unit(b,fox);head.position.set(0,.568,.216);
+ // The scroll moves with the fox only after it has actually been collected.
+ b.rod([-.21,0,0],[.21,0,0],.074,.074,0xffe3a9,7,8,true);
+ for(const x of [-.158,0,.158])b.rod([x-.017,0,0],[x+.017,0,0],.084,.084,0x882f20,7,8,true);
+ const cargo=unit(b,fox);cargo.position.set(0,.566,-.121);cargo.visible=false;
  b.rod([0,0,0],[.097,.173,-.25],.065,.151,orange,7,8);
  b.ell(.11,.17,-.239,.14,.15,.13,orange,7);
  b.rod([.097,.177,-.262],[.151,.276,-.391],.157,.13,orange,7,8);
@@ -3159,8 +3210,7 @@ function createGarden(){
    const k=lit?1:.56;
    const color=shade(unknown?0x384755:plant?0x557139:0xd4b278,(.92+v()*.14)*k);
    if(stream){
-     b.box(x,-.077,z,.998,.115,1.003,shade(0x288c99,k),7);
-     for(let j=0;j<10;j++)b.box(x+v()*.69-.34,-.012,z+v()-.5,.08+v()*.193,.008,.018,shade(0x84d7d3,k),7,-.22+v()*.44);
+     b.box(x,-.077,z,.998,.115,1.003,shade(0x177b87,k),8);
      if(kind==='bridge'){
        for(let j=0;j<6;j++)b.box(x-.415+j*.166,.035,z,.148,.115,.77,shade(0xb95723,k),1);
        for(let f of [-1,1]){
@@ -3170,18 +3220,19 @@ function createGarden(){
      }
      return;
    }
-   b.box(x,-.05,z,.963,.166,.964,color,2);
+   b.box(x,-.05,z,.972,.166,.972,color,unknown||plant?2:9);
    if(unknown){
      b.box(x,.037,z,.127,.011,.127,0x78848c,7,PI*.25);
      return;
    }
    if(plant){
-     b.ell(x,.091,z,.5,.153,.452,shade(0x719031,k),2,7,4,.19);
+     b.ell(x,.091,z,.5,.153,.452,shade(0x355a3c,k),2,7,4,.19);
      for(let j=0;j<6;j++){
        const u=x+.247*cos(j*1.1),w=z+.226*sin(j*1.1),h=.36+.45*v();
-       b.post(u,.026,w,.057,h,shade(0x6d922d,k),2,6);
-       b.post(u,h*.65,w,.066,.045,0xd6b73e,2,6);
-       for(let m=0;m<3;m++)b.tri([u,h,w],[u+.04,h-.11,w-.06],[u+.24*cos(m*2),h+.13,w+.21*sin(m*2)],shade(0x8ebb36,k),5);
+       b.post(u,.026,w,.062,h,shade(0x458043,k),2,6);
+       b.post(u,h*.65,w,.069,.045,shade(0xe5ca69,k),2,6);
+       b.post(u,h+.026,w,.062,.021,shade(0xb3c87c,k),7,6);
+       for(let m=0;m<3;m++)b.tri([u-.04,h+.02,w],[u+.057,h-.12,w-.07],[u+.265*cos(m*2),h+.14,w+.24*sin(m*2)],shade(m===2?0x9acb48:0x43803c,k),5);
      }
    }else if(kind==='barrier'){
      for(let j=-2;j<3;j++)b.post(x+.146*j,.035,z,.06,.57,0x703123,1,6);
@@ -3207,7 +3258,7 @@ function createGarden(){
    }
    const obj=unit(b,prizes);obj.position.set(X(i),.44,Z(i));obj.rotation.x=-1.01;
  }
- let state,from=V(),destination=V(),progress=1,previous='',itemsKey='',speed=3;
+ let state,from=V(),destination=V(),progress=1,previous='',itemsKey='',speed=3,turnFrom=0,turnDelta=0;
  function update(snapshot,instant=false,rate=3){
    const p=snapshot.pos;
    speed=rate;
@@ -3215,7 +3266,11 @@ function createGarden(){
      progress=instant||reduceM.matches?1:0;
      from.copy(fox.position);destination.set(X(p),.065,Z(p));
      const dx=destination.x-from.x,dz=destination.z-from.z;
-     fox.rotation.y=instant?.53:Math.atan2(dx,dz);
+     turnFrom=fox.rotation.y;
+     const last=snapshot.path.at(-2);
+     const heading=last==null?.39:Math.atan2(X(p)-X(last),Z(p)-Z(last));
+     const angle=(instant?heading:Math.atan2(dx,dz))-turnFrom;
+     turnDelta=Math.atan2(sin(angle),cos(angle));
      if(progress===1)fox.position.copy(destination);
    }
    const key=snapshot.terrain.join()+'|'+snapshot.visible.join();
@@ -3229,9 +3284,27 @@ function createGarden(){
      itemsKey=loot;clear(prizes);
      for(const c of snapshot.items)prize(c,snapshot.task==='delivery');
    }
+   cargo.visible=snapshot.task==='delivery'&&!snapshot.items.length&&!snapshot.success;
    clear(tracks);
-   for(const i of new Set(snapshot.path))if(i!==p)b.post(X(i),.096,Z(i),.095,.012,0x7f3527,7,9);
-   b.ell(X(p),.071,Z(p),.328,.028,.329,0x80502f,2,9,3);
+   const visited=new Set(),trackColor=snapshot.success?0x80edb1:0xffda79;
+   for(let j=1;j<snapshot.path.length;j++){
+     const a=snapshot.path[j-1],z=snapshot.path[j],edge=mn(a,z)*81+mx(a,z);
+     if(visited.has(edge))continue;
+     visited.add(edge);
+     const x=(X(a)+X(z))/2,y=(Z(a)+Z(z))/2,angle=a%9===z%9?PI/2:0;
+     b.box(x,.109,y,1,.016,.11,0x783921,7,angle);
+     b.box(x,.122,y,1,.01,.046,trackColor,7,angle);
+   }
+   for(const i of new Set(snapshot.path))if(i!==p){
+     b.post(X(i),.129,Z(i),.115,.011,0x783921,7,9);
+     b.post(X(i),.143,Z(i),.07,.011,trackColor,7,9);
+   }
+   for(const site of [p,...(snapshot.task==='collection'||p===snapshot.goal?[]:[snapshot.goal])]){
+     const point=(j,r)=>[X(site)+r*cos(j*TAU/28),.139,Z(site)+r*sin(j*TAU/28)];
+     for(let j=0;j<28;j++)b.quad(point(j,.35),point(j,.406),point(j+1,.406),point(j+1,.35),
+       site===p?trackColor:0xf08436,7);
+   }
+   b.ell(X(p),.087,Z(p),.351,.039,.353,0x714328,2,12,3);
    b.bake(tracks);
    state=snapshot;dirty=true;
  }
@@ -3243,12 +3316,13 @@ function createGarden(){
    }
    progress=mn(1,progress+dt*mx(3.7,speed*1.19));
    const lift=sin(progress*PI);
+   fox.rotation.y=turnFrom+turnDelta*ease(mn(1,progress*1.8));
    fox.position.lerpVectors(from,destination,ease(progress));
    fox.position.y+=lift*.215;
    fox.rotation.x=.012*sin(time*2.2)-lift*.072;
    legs.forEach((l,i)=>l.rotation.x=lift*(i===1||i===2?.68:-.68));
    tail.rotation.y=sin(time*3)*.43;tail.rotation.x=cos(time*2.1)*.19;
-   head.rotation.y=sin(time*1.42)*.17;head.rotation.x=-.23+.067*cos(time*1.19);
+   head.rotation.y=sin(time*1.42)*.17;head.rotation.x=-.48+.079*cos(time*1.19)+.21*lift;
    if(progress<1)dirty=true;
  });
  return {update,root};
@@ -3706,11 +3780,15 @@ function labFrame(){
  const story=$('#story');
  story.setAttribute('aria-labelledby','pageTitle');
  story.innerHTML=`
- <div class="story-top topline"><span class="kicker">${icon('foxIcon')}Algorithmic agents</span>
- <div class="row">${stretchControl('controls')}
+ <div class="story-top topline"><span class="kicker">${icon('foxIcon')}<span id="labLabel">Algorithmic agents</span></span>
+ <div class="row">
+ <button class="small-btn" id="runLink" aria-label="Copy link to this step" title="Copy link to this step" data-icon="link">${icon('link')}</button>
+ ${stretchControl('controls')}
  <a class="small-btn" href="#explore" aria-label="Leave playground">${icon('close')}</a></div></div>
+ <span id="linkNote" role="status" class="copy-feedback"></span>
  <div class="lab-scroll scroll" tabindex="0">
   ${heading('The Agent Playground')}
+  <button id="toBatch" class="back" hidden>${icon('left')}Back to comparison</button>
   <div id="setup">
    <div class="pair">
     <label>Task<select id="task">${options(taskInfo)}</select></label>
@@ -3742,7 +3820,7 @@ function labFrame(){
     <div class="topline result-line"><span id="status" role="status"></span><span id="optimum"></span></div>
     <div id="progress"><i></i></div>
     <div class="metrics"></div>
-    <div id="session"></div>
+    <div class="episode-summary"><div id="session"></div><span id="expandedCount"></span></div>
     <div class="compare-bar"><button id="compare" class="pill">Compare agents ${icon('arrow')}</button>
      <label>Seeds<select id="batchSize">${[5,10,25,50,100].map(n=>`<option ${n===10?'selected':''}>${n}</option>`).join('')}</select></label>
     </div>
@@ -3752,12 +3830,15 @@ function labFrame(){
       <p>These are local algorithms. No language model or external service makes decisions. Agents know their objective. Search agents remember tiles they have seen and initially treat unseen cells as open.</p>
       <p>Moves go north, east, south or west. Each action costs 1 point. An invalid move costs 2 more. A pickup adds 5 and completing the task adds 20. Actions at an edge are invalid. A collision is an invalid move into water, bamboo or a red barrier.</p>
       <p>Path length counts successful moves. For a completed static task, efficiency is shortest path divided by actual path length. The reference uses full visibility and includes all required pickups. Dynamic tasks have no static reference.</p>
+      <p>The states column counts search states expanded, including the goal and repeat searches. A state combines the fox’s position with its remaining pickups. Random and greedy policies do no route search. This measures search work independently of device speed.</p>
       <p>Success rate counts successes divided by completed episodes. The session total counts live runs across tasks. Replays and comparisons are separate. Batch results use identical consecutive seeds for every policy. Averages include failures, except efficiency which uses eligible successes.</p>
       <p>Difficulty adjusts bridges, leaf count, barrier count and obstacle density. Density is the requested share of land tiles for bamboo. Safe crossings and solvability take priority. Sight radius is Manhattan distance for partial observability.</p>
     </details>
   </section>
   <section id="batch" hidden>
-    <div class="topline"><h3>Comparison</h3><button id="backLab" class="tag">Back</button></div>
+    <div class="topline"><h3>Comparison</h3><div class="row">
+      <button id="exportCsv" class="small-btn inline" title="Download all episodes" disabled>${icon('save')} CSV</button>
+      <button id="backLab" class="tag">Back</button></div></div>
     <p id="batchInfo" role="status"></p>
     <div id="tables"></div>
   </section>
@@ -3773,8 +3854,40 @@ function buildLab(){
  let garden=world?.boardView()||flatGarden();
  const cfg={task:'navigation',seed:42,difficulty:1,density:19,budget:60,radius:2};
  let agent='astar',rate=3,episode,choose,tape=[],recording=null,replaying=false,interval=null;
- let total=0,wins=0,worker=null,batchToken=0,history=[],batchResults=null;
+ let total=0,wins=0,worker=null,batchToken=0,history=[],batchResults=null,latest='';
  const envKeys=['seed','difficulty','density','budget','radius'];
+ // A versioned link contains only the task, policy, generator inputs and
+ // playhead. Reconstruct decisions locally using the same evaluator.
+ function runURL(config,policy,frame){
+   const url=new URL(location.href);url.search='';
+   url.hash=['playground','v1',config.task,policy,...envKeys.map(k=>config[k]),frame].join('/');
+   return url.href;
+ }
+ function loadRun(){
+   const [name,version,task,id,...fields]=location.hash.slice(1).split('/');
+   if(name!=='playground'||version!=='v1'||!Object.hasOwn(agents,id)||!Object.hasOwn(taskInfo,task))return false;
+   const limits=[[0,4294967295],[0,2],[0,40],[16,300],[1,8],[0,300]];
+   if(fields.length!==limits.length||fields.some((v,i)=>!/^\d{1,10}$/.test(v)||+v<limits[i][0]||+v>limits[i][1]))return false;
+   const values=fields.map(Number),frame=values.pop();
+   const config={task,...Object.fromEntries(envKeys.map((k,i)=>[k,values[i]]))};
+   const result=new sim.Evaluator().episode(config,id,config.seed);
+   if(frame>result.tape.length)return false;
+   Object.assign(cfg,config);agent=id;recording=result;
+   seek(frame);
+   return true;
+ }
+ function exportCsv(){
+   if(!batchResults)return;
+   const {config,rows}=batchResults;
+   const lines=['task,agent,seed,difficulty,obstacle_pct,budget,sight_radius,success,actions,path_length,optimal,efficiency,invalid,collisions,reward,states_expanded,replay'];
+   for(const row of rows)for(const e of row.episodes){
+     const m=e.metrics;
+     const link=runURL({...config,seed:e.seed},e.agent,m.actions);
+     lines.push([config.task,e.agent,e.seed,config.difficulty,config.density,config.budget,config.radius,m.success,m.actions,m.path,m.optimal,m.efficiency,m.invalid,m.collisions,m.reward,e.expanded,
+       '"'+link.replaceAll('"','""')+'"'].join(','));
+   }
+   download(new Blob([lines.join('\r\n')+'\r\n'],{type:'text/csv;charset=utf-8'}),'fox-'+config.task+'-'+config.seed+'.csv');
+ }
  const label=n=>String(n).padStart(2,'0'),pct=f=>f==null?'—':round(100*f)+'%';
  const paused=()=>interval===null;
  function pause(){
@@ -3792,11 +3905,15 @@ function buildLab(){
  function paint(instant=false){
    const m=episode.getMetrics();
    garden.update(episode.render(),instant,rate);
+   $('#labLabel').textContent=m.done?(m.success?'Success':'Budget reached')+' · '+m.actions:
+     m.actions?'Step '+label(m.actions)+' · '+latest:'Algorithmic agents';
    $('#optimum').textContent=m.optimal==null?'Moving barriers':'Optimal · '+m.optimal+' moves';
    $('#progress i').style.width=100*m.actions/m.budget+'%';
    const numbers=[['Actions',m.actions+' / '+m.budget],['Path length',m.path],['Efficiency',pct(m.efficiency)],['Invalid',m.invalid],['Collisions',m.collisions],['Reward',m.reward]];
    $('.metrics').innerHTML=numbers.map(([k,v])=>`<div>${k}<strong>${v}</strong></div>`).join('');
-   $('#session').textContent='Session · '+total+' completed · '+(total?pct(wins/total):'—')+' success';
+   $('#session').textContent=total+' completed · '+(total?pct(wins/total):'—')+' success';
+   const work=sim.searchWork(tape);
+   $('#expandedCount').textContent=work==null?'':work+' states';
    $('#scrub').hidden=!replaying;
    if(replaying){
      $('#seek').max=recording.tape.length;$('#seek').value=tape.length;
@@ -3804,11 +3921,18 @@ function buildLab(){
      $('#scrub output').value=tape.length+' / '+recording.tape.length;
    }
    const list=$('#trace');
-   list.innerHTML=history.slice().reverse().map((s,i)=>`<li><span>${i===history.length-1?'Start':'Step '+label(history.length-1-i)}</span>${esc(s)}</li>`).join('');
+   if(instant)list.replaceChildren();
+   const atTop=list.scrollTop<3;
+   for(let i=list.children.length;i<history.length;i++){
+     const li=document.createElement('li');
+     li.innerHTML=`<span>${i?'Step '+label(i):'Start'}</span>${esc(history[i])}`;
+     list.prepend(li);
+   }
+   if(atTop)list.scrollTop=0;
    syncButtons();
  }
- function reset(keep=false){
-   pause();replaying=keep;if(!keep)recording=null;
+ function reset(keep=false,deferPaint=false){
+   pause();replaying=keep;if(!keep){recording=null;$('#toBatch').hidden=true}
    episode=new sim.Environment(cfg);const first=episode.reset(cfg.seed);
    choose=sim.policy(agent,cfg.seed);tape=[];history=['Observe '+first.cells.filter(x=>x!=='unknown').length+' tiles'];
    $('#task').value=cfg.task;$('#agent').value=agent;
@@ -3816,11 +3940,13 @@ function buildLab(){
    $('#objective').textContent=taskInfo[cfg.task][1];$('#policy').textContent=agents[agent][1];
    for(const key of envKeys)$('#'+key).value=cfg[key];
    $('#radius').disabled=cfg.task!=='partial';
-   paint(true);
+   if(!deferPaint)paint(true);
  }
  function apply(decision){
    tape.push(decision);
    const res=episode.step(decision.action);
+   latest=!episode.moved?'Blocked':res.events.some(s=>s.startsWith('Collect'))?'Leaf found':
+      res.events.includes('Pick up scroll')?'Scroll found':res.events[0].replace('Move ','');
    history.push([...decision.events,...res.events].join(' · '));
    if(episode.done&&!replaying){
      total++;if(episode.success)wins++;
@@ -3840,28 +3966,44 @@ function buildLab(){
    if(episode.done||replaying&&tape.length===recording.tape.length)reset(replaying);
    interval=setInterval(step,1000/rate);syncButtons();
  }
- function inspect(result,play){
+ function inspect(result,play,fromBatch=false){
    if(!result?.tape.length)return;
    stopBatch();recording=result;cfg.seed=result.seed;agent=result.agent;
-   $('#setup').hidden=false;$('#batch').hidden=true;$('#episode').hidden=false;
+   batchMode(false);$('#toBatch').hidden=!fromBatch;
    reset(true);if(play)run();
+   if(fromBatch){
+     $('.lab-scroll').scrollTop=0;$('#run').focus({preventScroll:true});
+     if($('#scrub').getBoundingClientRect().bottom>$('.lab-scroll').getBoundingClientRect().bottom)
+       $('#scrub').scrollIntoView({block:'nearest'});
+   }
+ }
+ function seek(frame){
+   reset(true,true);
+   for(const decision of recording.tape.slice(0,frame))apply(decision);
+   paint(true);
+ }
+ function batchMode(on){
+   $('#setup').hidden=$('#episode').hidden=$('#runLink').hidden=on;
+   $('#batch').hidden=!on;
+   $('#toBatch').hidden=true;
+   if(on)$('#labLabel').textContent='Algorithmic agents';
  }
  function stopBatch(){
    worker?.terminate();worker=null;batchToken++;
  }
  function comparisonTable(rows){
-   const rank=(v,k)=>k==='rate'||k==='efficiency'?pct(v):v.toFixed(1);
+   const rank=(v,k)=>v==null?'—':k==='rate'||k==='efficiency'?pct(v):v.toFixed(1);
    const part=(keys,headings)=>`<table><thead><tr><th>Policy</th>${headings.map(h=>`<th>${h}</th>`).join('')}</tr></thead>
-    <tbody>${rows.map(r=>`<tr><td>${r.short}</td>${keys.map(k=>`<td>${rank(r.metrics[k],k)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+    <tbody>${rows.map(r=>`<tr><td>${r.short}</td>${keys.map(k=>`<td${k==='rate'?` class="rate" style="--wins:${pct(r.metrics.rate)}"`:''}>${rank(r.metrics[k],k)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
    return part(['rate','actions','path','reward'],['Success','Actions','Path','Reward'])+
-    part(['invalid','collisions','efficiency'],['Invalid','Collisions','Efficiency']);
+    part(['invalid','collisions','efficiency','expanded'],['Invalid','Collisions','Efficiency','States']);
  }
  function compare(){
    pause();stopBatch();
    const token=batchToken,limit=Number($('#batchSize').value),ids=Object.keys(agents);
    const seeds=Array.from({length:limit},(_,i)=>(cfg.seed+i)>>>0);
    const rows=[],short=['Random','Greedy','BFS','A*','Replan'];
-   $('#setup').hidden=true;$('#batch').hidden=false;$('#episode').hidden=true;
+   batchMode(true);batchResults=null;$('#exportCsv').disabled=true;
    $('#tables').replaceChildren();$('.lab-scroll').scrollTop=0;
    $('#batchInfo').textContent='Running '+limit*ids.length+' episodes…';
    function receive(data){
@@ -3870,18 +4012,32 @@ function buildLab(){
      $('#batchInfo').textContent=taskInfo[cfg.task][0]+' · '+limit+' seeds starting at '+seeds[0]+' · '+(limit*rows.length)+' episodes completed';
      $('#tables').innerHTML=comparisonTable(rows);
      if(rows.length!==ids.length)return;
-     worker?.terminate();worker=null;batchResults=rows;
+     worker?.terminate();worker=null;batchResults={rows,config:{...cfg}};
+     $('#exportCsv').disabled=false;
      $('#tables').insertAdjacentHTML('beforeend',`
-       <p>Mean per episode. Efficiency uses successful static runs. Select a run to inspect the recorded moves.</p>
+       <p>Means per episode. Efficiency covers successful static runs only.</p>
+       <div id="insight"></div>
        <div class="pair"><label>Policy<select id="reviewAgent">${Object.entries(agents).map(([key,[name]],i)=>`<option value="${i}">${name}</option>`).join('')}</select></label>
        <label>Seed<select id="reviewSeed"></select></label></div>
+       <p id="runStats" role="status"></p>
        <button class="pill" id="review">Inspect replay ${icon('arrow')}</button>`);
+     const bfs=rows[2].metrics,astar=rows[3].metrics;
+     $('#insight').textContent='BFS expanded '+bfs.expanded.toFixed(1)+' states per run on average. A* expanded '+astar.expanded.toFixed(1)+'.';
+     const selected=()=>rows[+$('#reviewAgent').value].episodes[+$('#reviewSeed').value];
+     function describe(){
+       const {metrics:m,expanded}=selected();
+       $('#runStats').textContent=m.actions+' actions · '+m.invalid+' invalid · '+m.reward+' reward'+(expanded==null?'':' · '+expanded+' states');
+     }
      function seedChoices(){
        const episodes=rows[+$('#reviewAgent').value].episodes;
+       const i=$('#reviewSeed').value||'0';
        $('#reviewSeed').innerHTML=episodes.map(({metrics,seed},i)=>`<option value="${i}">${seed} · ${metrics.success?'Success':'Failed'}</option>`).join('');
+       $('#reviewSeed').value=i;describe();
      }
+     $('#reviewAgent').value=String(ids.indexOf(agent));
+     $('#reviewSeed').onchange=describe;
      $('#reviewAgent').onchange=seedChoices;seedChoices();
-     $('#review').onclick=()=>inspect(batchResults[+$('#reviewAgent').value].episodes[+$('#reviewSeed').value],false);
+     $('#review').onclick=()=>inspect(selected(),false,true);
    }
    // Use a dedicated worker, with a cooperative fallback for restrictive CSPs.
    async function cooperative(){
@@ -3909,11 +4065,12 @@ function buildLab(){
      const url=URL.createObjectURL(new Blob([source],{type:'text/javascript'}));
      try{worker=new Worker(url)}finally{URL.revokeObjectURL(url)}
      worker.onmessage=e=>receive(e.data);
-     worker.onerror=e=>{e.preventDefault();worker.terminate();worker=null;cooperative()};
+     worker.onerror=e=>{e.preventDefault();if(token!==batchToken)return;worker?.terminate();worker=null;cooperative()};
      worker.postMessage({cfg:{...cfg},seeds,ids});
    }catch{cooperative()}
  }
  function enter(){
+   pause();stopBatch();batchResults=null;
    labFrame();garden.root.visible=true;
    $('#task').onchange=e=>{cfg.task=e.target.value;reset()};
    $('#agent').onchange=e=>{agent=e.target.value;reset()};
@@ -3932,16 +4089,23 @@ function buildLab(){
    $('#speed').dispatchEvent(new Event('input'));
    $('#run').onclick=run;$('#step').onclick=()=>{pause();step()};
    $('#reset').onclick=()=>reset();
-   $('#replay').onclick=()=>inspect(recording||{seed:cfg.seed,agent,tape:tape.slice()},true);
-   $('#seek').oninput=e=>{
-     const t=+e.target.value;reset(true);
-     for(let i=0;i<t;i++)apply(recording.tape[i]);
-     paint(true);
+   $('#replay').onclick=()=>inspect(recording||{seed:cfg.seed,agent,tape:tape.slice()},true,!$('#toBatch').hidden);
+   $('#seek').oninput=e=>seek(+e.target.value);
+   $('#runLink').onclick=e=>{
+     pause();copyText(e.currentTarget,runURL(cfg,agent,tape.length),$('#linkNote'));
+   };
+   $('#exportCsv').onclick=exportCsv;
+   $('#toBatch').onclick=()=>{
+     pause();batchMode(true);
+     $('#review').focus();$('#review').scrollIntoView({block:'nearest'});
    };
    $('#compare').onclick=compare;
    $('#backLab').onclick=()=>{
-     stopBatch();$('#batch').hidden=true;$('#setup').hidden=false;$('#episode').hidden=false;
+     stopBatch();batchMode(false);paint(true);$('.lab-scroll').scrollTop=0;
+     $('#run').focus({preventScroll:true});
    };
+   if(loadRun())return;
+   if(location.hash.includes('/'))$('#linkNote').textContent='This replay link is invalid. You can still run an experiment below.';
    if(episode){
      $('#task').value=cfg.task;$('#agent').value=agent;$('#objective').textContent=taskInfo[cfg.task][1];
      $('#policy').textContent=agents[agent][1];$('#seedBadge').textContent='Seed '+cfg.seed;
@@ -3975,7 +4139,7 @@ function navigate(initial=false){
  for(const item of landmarks)item.light(false);
  document.body.dataset.route=route;
  closePop();
- if(route!=='playground')lab?.leave();
+ if(previous==='playground'&&route!=='playground')lab?.leave();
  $('#hero').hidden=route!=='home';
  $('#base').hidden=route!=='home';
  $('#explore').hidden=route!=='explore';
