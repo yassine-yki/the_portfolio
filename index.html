@@ -741,6 +741,12 @@ body:not(.clean) #view:focus-visible ~ #cameraHelp{display:block}
 @media(orientation:portrait){
  #cameraHelp{top:calc(max(var(--bar),env(safe-area-inset-top)) + 55px);bottom:auto;font-size:12px;max-width:92%}
 }
+body.touch-mode :is(button,a):focus-visible{outline:none}
+@media(orientation:portrait),(max-width:770px){
+ body:has(#menu:not([hidden])) :is(#hero,#story,#explore,#base,#landmarks,#secret),
+ body:has(#cameras:not([hidden])) :is(#hero,#secret){visibility:hidden}
+ body:has(#menu:not([hidden])) #veil{background:linear-gradient(#0613238a,transparent 34%,#0d192651)}
+}
 /* The same short profile doubles as the no-script experience. */
 #printWork{font-size:14px;gap:7px;color:var(--gold);padding:5px 0;margin-left:auto}
 #printWork svg{width:17px;height:17px}
@@ -837,6 +843,7 @@ body:not(.clean) #view:focus-visible ~ #cameraHelp{display:block}
 <symbol id="glyph-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
 <symbol id="glyph-out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
 <symbol id="glyph-mouse" viewBox="0 0 24 24"><rect x="5" y="1" width="14" height="22" rx="7"/><path d="M12 6v4"/></symbol>
+<symbol id="glyph-volume" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zm13-.8a6 6 0 0 1 0 7.6m3-10.6a10 10 0 0 1 0 13.6"/></symbol>
 <symbol id="glyph-wind" viewBox="0 0 24 24"><path d="M3 8h10a3 3 0 1 0-3-3M2 12h17a3 3 0 1 0-3-3M4 16h9a3 3 0 1 1-3 3"/></symbol>
 <symbol id="glyph-sunset" viewBox="0 0 24 24"><path d="M2 16h20M5 20h14M12 3v3M4 6l2 2m14-2-2 2M6 16a6 6 0 1 1 12 0"/></symbol>
 <symbol id="glyph-bloom" viewBox="0 0 24 24"><path d="M11 2Q10 12 2 13q8 1 9 9 1-8 9-9-8-1-9-11ZM20 2v5m-2.5-2.5h5"/></symbol>
@@ -975,7 +982,7 @@ let rand=seeded(15196);
 const R=(a=0,b=1)=>mix(a,b,rand()), pick=a=>a[floor(rand()*a.length)];
 const reduceM=matchMedia('(prefers-reduced-motion: reduce)');
 const sceneDefaults={sunset:.72,wind:.46,bloom:.6,motion:true};
-const opt={...sceneDefaults,sound:true};
+const opt={...sceneDefaults,sound:true,volume:.68};
 const canvas=$('#view');
 let T,renderer;
 // Start fetching the one module immediately. Navigation and the 2D board work
@@ -1002,6 +1009,13 @@ $('#menu nav').innerHTML=links.join('');
 $('#explore').innerHTML=places.slice(1,-1).map(([key,name,ic])=>`<a href="#${key}">${icon(ic)}${name}</a>`).join('');
 $('#cameras nav').innerHTML=presets.map(([id,label],i)=>`<button data-preset="${i}"><span>0${i+1}</span>${label}</button>`).join('');
 let route='home',preset=0,lab=null,dirty=true;
+// A forwarded touch tap can inherit a keyboard ring from a previous keypress.
+// Keep keyboard focus behavior as soon as a key is used again.
+const touchMode=()=>document.body.classList.contains('touch-mode');
+document.addEventListener('pointerdown',e=>{
+ document.body.classList.toggle('touch-mode',e.pointerType==='touch');
+},{capture:true,passive:true});
+document.addEventListener('keydown',()=>document.body.classList.remove('touch-mode'),true);
 const portrait=()=>innerHeight>=innerWidth;
 const secret=$('#secret');
 const defaultScene=()=>route==='home'?presets[preset][0]:route;
@@ -1016,29 +1030,42 @@ const landmarks=places.slice(1,-1).map(([id,name,ic,site],i)=>{
  for(const a of [link,pin]){
    a.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')light(true)});
    a.addEventListener('pointerleave',()=>light(false));
-   a.addEventListener('focus',()=>{if(a.matches(':focus-visible'))light(true)});
+   a.addEventListener('focus',()=>{if(!touchMode()&&a.matches(':focus-visible'))light(true)});
    a.addEventListener('blur',()=>light(false));
  }
  return {id,pin,light};
 });
 const heroLink=$('#hero .pill');
 function updateSceneControls(){
- $('#ranges').innerHTML=['wind','sunset','bloom'].map(key=>`
- <label class="control">${icon(key)}${key[0].toUpperCase()+key.slice(1)}
- <output for="${key}">${round(opt[key]*100)}%</output>
- <input type="range" min="0" max="100" id="${key}" value="${round(opt[key]*100)}" style="--value:${round(opt[key]*100)}%"></label>`).join('');
+ const keys=['wind','sunset','bloom'];
+ if(!$('#audioBtn').disabled)keys.push('volume');
+ $('#ranges').innerHTML=keys.map(key=>{
+   const value=key==='volume'&&!opt.sound?0:round(opt[key]*100),name=key[0].toUpperCase()+key.slice(1);
+   return `<label class="control">${icon(key)}${name}
+   <output for="${key}">${value}%</output>
+   <input type="range" min="0" max="100" id="${key}" aria-label="${name}" aria-valuetext="${value}%" value="${value}" style="--value:${value}%"></label>`;
+ }).join('');
  motionLabel();
 }
 function motionLabel(){
  $('#ripple').hidden=!opt.motion||preset!==1;
  $('#motionBtn').innerHTML=opt.motion?icon('pause')+'Pause':icon('play')+'Animate';
 }
+function updateRange(input){
+ const value=input.value+'%';
+ input.style.setProperty('--value',value);
+ input.setAttribute('aria-valuetext',value);
+ input.previousElementSibling.value=value;
+}
 $('#ranges').oninput=e=>{
  const a=e.target;
+ if(a.id==='volume'){
+   opt.sound=Number(a.value)>0;
+   if(opt.sound)opt.volume=Number(a.value)/100;
+   syncAudio();resumeAudio();return;
+ }
  opt[a.id]=Number(a.value)/100;
- a.style.setProperty('--value',a.value+'%');
- a.previousElementSibling.value=a.value+'%';
- dirty=true;
+ updateRange(a);dirty=true;
 };
 updateSceneControls();
 $('#motionBtn').onclick=()=>{opt.motion=!opt.motion;motionLabel();dirty=true};
@@ -1146,21 +1173,38 @@ addEventListener('keydown',e=>{
 // Synthesized water, filtered wind and a sparse pentatonic bell.
 const audioBtn=$('#audioBtn'),music=seeded(9753);
 let audio=null,soundBus,windBus,toneTimer,playing=false;
+let waterPan,windPan,waterBus,waterBearing=0,waterGain=1,lastMix=-1;
 function soundscape(){
- const ctx=audio=new (window.AudioContext||window.webkitAudioContext)();
- soundBus=ctx.createGain();soundBus.gain.value=0;soundBus.connect(ctx.destination);
+ // Wait for playback permission before generating noise and starting sources.
+ const ctx=audio;
+ function channel(){
+   const node=ctx.createStereoPanner?.()||ctx.createGain();
+   node.connect(soundBus);return node;
+ }
+ waterPan=channel();windPan=channel();
+ waterBus=ctx.createGain();waterBus.connect(waterPan);
  const buffer=ctx.createBuffer(1,ctx.sampleRate*3,ctx.sampleRate),data=buffer.getChannelData(0);
  const gen=seeded(903);
  for(let i=0;i<data.length;i++)data[i]=gen()*2-1;
- function layer(type,freq,q,level){
+ function layer(type,freq,q,level,output,offset){
    const input=ctx.createBufferSource(),f=ctx.createBiquadFilter(),gain=ctx.createGain();
    input.buffer=buffer;input.loop=true;input.connect(f);f.type=type;f.frequency.value=freq;f.Q.value=q;
-   f.connect(gain);gain.gain.value=level;gain.connect(soundBus);input.start();
+   f.connect(gain);gain.gain.value=level;gain.connect(output);input.start(0,offset);
    return gain;
  }
- layer('lowpass',1080,.28,.055);
- layer('bandpass',3200,.89,.015);
- windBus=layer('lowpass',350,.9,.06);
+ layer('lowpass',1080,.28,.055,waterBus,0);
+ layer('bandpass',3200,.89,.015,waterBus,1.056);
+ windBus=layer('lowpass',350,.9,.06,windPan,2.431);
+}
+function updateAmbience(t){
+ if(!playing)return;
+ const now=audio.currentTime;
+ if(now-lastMix<.08)return;
+ lastMix=now;
+ windBus.gain.setTargetAtTime(.053+opt.wind*(.13+.043*sin(t*.53)),now,.12);
+ windPan.pan?.setTargetAtTime(.28*sin(t*.27),now,.35);
+ waterPan.pan?.setTargetAtTime(waterBearing,now,.16);
+ waterBus.gain.setTargetAtTime(waterGain,now,.2);
 }
 function bell(){
  if(!playing)return;
@@ -1176,12 +1220,15 @@ function bell(){
 function syncAudio(){
  audioBtn.setAttribute('aria-pressed',String(opt.sound));
  audioBtn.title=opt.sound?'Mute ambient sound':'Enable ambient sound';
+ const slider=$('#volume');
+ if(slider){slider.value=opt.sound?round(opt.volume*100):0;updateRange(slider)}
  const play=opt.sound&&!document.hidden&&audio.state==='running';
+ if(play&&!windBus)soundscape();
+ soundBus.gain.setTargetAtTime(play?opt.volume:0,audio.currentTime,playing===play?.045:.18);
  if(playing===play)return;
  playing=play;
  audioBtn.classList.toggle('playing',play);
  clearTimeout(toneTimer);
- soundBus.gain.setTargetAtTime(play?.78:0,audio.currentTime,.24);
  if(play)bell();
 }
 function resumeAudio(event){
@@ -1192,10 +1239,13 @@ function resumeAudio(event){
  }
 }
 function startAudio(){
- try{soundscape()}catch{
+ try{
+   audio=new (window.AudioContext||window.webkitAudioContext)();
+   soundBus=audio.createGain();soundBus.gain.value=0;soundBus.connect(audio.destination);
+ }catch{
    opt.sound=false;
    audioBtn.setAttribute('aria-pressed','false');
-   audioBtn.title='Audio unavailable in this browser';audioBtn.disabled=true;
+   audioBtn.title='Audio unavailable in this browser';audioBtn.disabled=true;updateSceneControls();
    return;
  }
  audio.onstatechange=syncAudio;
@@ -1204,7 +1254,9 @@ function startAudio(){
    document.addEventListener(name,resumeAudio,{capture:true,passive:true});
  }
  document.addEventListener('visibilitychange',()=>{syncAudio();resumeAudio()});
- syncAudio();resumeAudio();
+ syncAudio();
+ // Browsers with autoplay permission start the context on creation. Others
+ // wait for a qualifying input event, including a touch on the canvas.
 }
 // A tiny rising resonant bubble and a softer after-drop.
 function waterDrop(){
@@ -3885,13 +3937,13 @@ function refreshSky(){
 }
 // The CSS and text always stay at native resolution. Change only the drawing
 // buffer, with hysteresis so camera cuts do not cause repeated reallocations.
-let factor=1,slow=0,fast=0,frames=0;
+let factor=1,minFactor=.59,slow=0,fast=0,frames=0;
 function adapt(delay){
  if(!opt.motion||document.hidden||++frames<9||delay>5000)return;
  if(delay>33){slow++;fast=0}
  else if(delay<20){fast++;slow=mn(1,slow)}
  else {slow=fast=0}
- const next=slow>=10?mx(.59,factor-.135):fast>=145?mn(1,factor+.075):factor;
+ const next=slow>=10?mx(minFactor,factor-.135):fast>=145?mn(1,factor+.075):factor;
  if(next!==factor){slow=fast=frames=0;factor=next;resize()}
 }
 function photoScale(w,h){
@@ -3900,7 +3952,12 @@ function photoScale(w,h){
 }
 function resize(full=false){
  const w=mx(1,innerWidth),h=mx(1,innerHeight),s=photoScale(w,h);
- const px=full===true?s:mn(devicePixelRatio,1.85,sqrt(2400000/(w*h)))*factor;
+ const base=mn(devicePixelRatio,1.85,sqrt(2400000/(w*h)));
+ // On small, single-density viewports keep the roof tiles and foliage legible.
+ // Clamp the adaptive floor by pixel count, respecting the native resolution.
+ minFactor=clamp(sqrt(278000/(w*h))/base,.59,1);
+ factor=mx(minFactor,factor);
+ const px=full===true?s:base*factor;
  const W=mx(1,round(w*px)),A=mx(1,round(h*px));
  const dims=$('#photoSize');
  dims.dataset.size=round(w*s)+' × '+round(h*s);
@@ -4024,6 +4081,7 @@ function move(name,instant=false){
    flight={start:performance.now(),from:current.slice(),duration:1450+mn(850,length*51),lift:mn(.54,length*.043)};
  }
 }
+const waterOffset=V();
 function place(now,dt){
  if(flight){
    const {start,from,duration,lift}=flight,t=clamp((now-start)/duration),u=t*t*t*(10+t*(6*t-15)),arch=sin(u*PI);
@@ -4040,6 +4098,12 @@ function place(now,dt){
  camera.updateProjectionMatrix();
  camera.projectionMatrix.elements[8]=-shift;camera.projectionMatrix.elements[9]=vertical;
  camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();camera.updateMatrixWorld();
+ if(playing){
+   waterOffset.copy(leafSpot).applyMatrix4(camera.matrixWorldInverse);
+   const distance=mx(1,waterOffset.length());
+   waterBearing=clamp(.8*waterOffset.x/distance,-.68,.68);
+   waterGain=.77+.57*clamp((46-distance)/38);
+ }
  frameTrees.visible=!portrait()&&r>30&&abs(z)<1&&abs(x)<1;
  placeSigns();
 }
@@ -4179,7 +4243,7 @@ async function initialize(){
 function loop(now){
  const delay=now-last,dt=mn(.085,delay*.001);last=now;
  if(opt.motion)clock+=dt;
- if(playing)windBus.gain.setTargetAtTime(.053+opt.wind*(.13+.043*sin(clock*.53)),audio.currentTime,.12);
+ updateAmbience(clock);
  if(world){
    world.render(clock,now,dt,delay);
    if(closeReading){closeReading();closeReading=null}
